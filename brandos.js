@@ -148,6 +148,7 @@ document.addEventListener('click',event=>{
        slider.setAttribute('aria-valuetext',clock(t)+' of '+clock(duration))
        find('.os-elapsed').textContent=clock(t)
        time.textContent=(remaining?'−':'')+clock(remaining?Math.max(0,duration-t):duration)
+       time.ariaLabel=time.textContent+(time.disabled?' duration':remaining?' remaining. Show total time':' total. Show remaining time')
      }
      const dock=()=>{
        const top=parseFloat(getComputedStyle(this).getPropertyValue('--dock-top'))||0
@@ -175,10 +176,10 @@ document.addEventListener('click',event=>{
      this.on(toggle,'click',()=>audio.paused?play():audio.pause())
      this.on(audio,'play',()=>state(true))
      this.on(audio,'pause',()=>state(false))
-     this.on(audio,'ended',()=>{state(false);this.removeAttribute('active');time.disabled=true;remaining=false;time.ariaLabel='Show remaining time';audio.currentTime=0;update();dock()})
+     this.on(audio,'ended',()=>{state(false);this.removeAttribute('active');time.disabled=true;remaining=false;audio.currentTime=0;update();dock()})
      for(const evt of ['loadedmetadata','timeupdate','durationchange'])this.on(audio,evt,update)
      this.on(slider,'input',()=>{if(audio.readyState){audio.currentTime=Number(slider.value);update()}})
-     this.on(time,'click',()=>{remaining=!remaining;time.ariaLabel=remaining?'Show total time':'Show remaining time';update()})
+     this.on(time,'click',()=>{remaining=!remaining;update()})
      this.on(rate,'click',()=>{
        speed=(speed+1)%rates.length
        audio.playbackRate=rates[speed]
@@ -198,9 +199,28 @@ document.addEventListener('click',event=>{
      time.disabled=true
      audio.src=this.getAttribute('src')
      this.activate=activate
-     this.reset=()=>{audio.pause();audio.currentTime=0;remaining=false;speed=0;rate.ariaLabel='Change playback speed';time.ariaLabel='Show remaining time';error.textContent='';audio.playbackRate=1;rate.classList.remove('adjusted');rate.lastElementChild.textContent='1×';time.disabled=true;this.removeAttribute('active');if(transcript)transcript.hidden=true;read.setAttribute('aria-expanded','false');state(false);dock()}
+     this.reset=()=>{audio.pause();audio.currentTime=0;remaining=false;speed=0;rate.ariaLabel='Change playback speed';error.textContent='';audio.playbackRate=1;rate.classList.remove('adjusted');rate.lastElementChild.textContent='1×';time.disabled=true;this.removeAttribute('active');if(transcript)transcript.hidden=true;read.setAttribute('aria-expanded','false');state(false);dock()}
      update()
    }
  }
  for(const [name,cls] of [['os-top-nav',Menu],['os-slideshow',Slides],['os-listen',Listen]])if(!customElements.get(name))customElements.define(name,cls)
 })()
+
+// Call after rendering new ranges or setting a range value programmatically.
+function syncFills(root=document){
+ const inputs=root.matches?.('input.os-fill')?[root]:root.querySelectorAll('input.os-fill')
+ for(const el of inputs){
+   const min=Number(el.min),max=el.max===''?100:Number(el.max)
+   const value=el.valueAsNumber,ratio=max>min?(value-min)/(max-min):0
+   el.dataset.ready=''
+   el.style.setProperty('--fill',ratio*100+'%')
+   const unit=el.dataset.unit||''
+   if(unit)el.setAttribute('aria-valuetext',el.value+unit)
+   const output=el.closest('[data-range]')?.querySelector('output')
+   if(output)output.value=el.value+unit
+ }
+}
+document.addEventListener('input',e=>{if(e.target.matches('input.os-fill'))syncFills(e.target)},true)
+document.addEventListener('reset',e=>requestAnimationFrame(()=>syncFills(e.target)))
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>syncFills())
+else syncFills()

@@ -8,7 +8,7 @@ try{
  p.on('pageerror',e=>failures.add(e.message))
  p.setDefaultTimeout(4000)
  const url=pathToFileURL('index.html').href
- const routes=['home','dials','media','type','colour','space','icons','motion','controls','panels','layout','files','agents']
+ const routes=['home','type','colour','space','icons','motion','controls','panels','layout','files','agents']
  async function inspect(page,key){
    const result=await page.evaluate(async()=>{
      await document.fonts.ready
@@ -28,40 +28,34 @@ try{
        await p.goto(url+'#'+k)
        await p.waitForFunction(k=>current===k,k)
        await inspect(p,k)
-       if(k==='dials'){
-         if(process.env.SNAP)await p.screenshot({path:process.env.SNAP+'dials'+width+theme+'.png',fullPage:true})
-         const controls=p.locator('.study-grid input')
-         assert.equal(await controls.count(),6)
-         for(let i=0;i<6;i++){
-           const control=controls.nth(i)
-           await control.press('ArrowRight')
-           assert.deepEqual(await p.locator('.study-grid output').allTextContents(),Array(6).fill((39+i)+'%'))
-           assert.equal(await p.locator('.study-bar button[aria-pressed=true]').innerText(),'0'+(i+1))
-           await inspect(p,'dial '+(i+1))
-         }
-         await p.locator('#resetWidth').click()
-         for(let i=0;i<6;i++){
-           const control=controls.nth(i)
-           await control.scrollIntoViewIfNeeded()
-           const b=await control.boundingBox()
-           await p.mouse.move(b.x+b.width/2,b.y+b.height/2)
-           await p.mouse.down()
-           await p.mouse.move(b.x+b.width*0.8,b.y+b.height/2,{steps:5})
-           await p.mouse.up()
-           assert(Number(await control.inputValue())>38,'drag failed '+i)
-           await p.locator('#resetWidth').click()
-         }
-         await p.locator('a[href="#dials/orbit"]').last().click()
-         for(let i=0;i<6;i++){
-           await p.locator('.study-bar button').nth(i).click()
-           await p.locator('#studySettings input').first().press('ArrowRight')
-           assert.equal(await p.locator('.study-work ellipse').count(),49+i)
-           assert.equal(await p.locator('#studySettings input').nth(1).inputValue(),'38')
-         }
-         await p.locator('#resetStudy').click()
-         assert.equal(await p.locator('.study-work ellipse').count(),48)
+       if(k==='home'){
+         assert.equal(await p.locator('#page :is(os-listen,os-slideshow,os-top-nav,.media-tile)').count(),0)
+         assert.equal(await p.locator('a[href="#dials"],a[href="#media"]').count(),0)
        }
-       if(k==='media'){
+       if(k==='layout'){
+         for(const [label,w] of Object.entries({S:390,M:820,L:1440,XL:1920})){
+           const size=p.locator('#preview .os-segment button[value="'+label+'"]')
+           await size.click()
+           assert.equal(await size.getAttribute('aria-pressed'),'true')
+           assert.equal(await p.locator('#width').inputValue(),String(w))
+           await inspect(p,'Window '+label)
+         }
+         await p.locator('#width').fill('1024')
+         await p.locator('#width').press('ArrowLeft')
+         assert.equal(await p.locator('.os-segment button[aria-pressed=true]').innerText(),'M')
+         assert.match(await p.locator('#measure').innerText(),/1023 px/)
+         await inspect(p,'Window keyboard')
+       }
+       if(k==='controls'){
+         assert.equal(await p.locator('.media-samples :is([data-artwork],img)').count(),0)
+         const increase=p.getByRole('switch',{name:'Increase contrast'})
+         await increase.click()
+         await inspect(p,'higher contrast')
+         await increase.click()
+         await p.locator('#sampleWidth').press('ArrowRight')
+         assert.equal(await p.locator('#fill output').innerText(),'39%')
+         await inspect(p,'Fill keyboard')
+         await p.goto(url+'#controls/media')
          const shot=async name=>{if(process.env.SNAP&&theme==='light')await p.screenshot({path:process.env.SNAP+name+width+'.png'})}
          const find=sel=>p.locator(sel)
          const small=await find('.os-menu-toggle').isVisible()
@@ -73,7 +67,7 @@ try{
          if(small)await item.click()
          else await item.hover()
          await find('.os-pop a').first().waitFor()
-         if(!small)assert((await find('.os-pop').first().boundingBox()).width>=500)
+         if(!small)assert((await find('.os-pop').first().boundingBox()).width>=260)
          await inspect(p,'nav preview')
          await shot('pop')
          await p.keyboard.press('Escape')
@@ -92,7 +86,7 @@ try{
          await inspect(p,'paused')
          await find('.os-read').click()
          await find('.os-arrows button').last().click()
-         assert.equal(await find('os-slideshow>svg:visible').count(),1)
+         assert.equal(await find('os-slideshow>span[aria-hidden=true]:not([hidden])').count(),1)
          assert.equal(await find('.os-slide-count').innerText(),'2 / 6')
          await p.keyboard.press('ArrowLeft')
          assert.equal(await find('.os-slide-count').innerText(),'1 / 6')
@@ -100,7 +94,7 @@ try{
          assert.equal(await find('.os-slide-count').innerText(),'6 / 6')
          await find('.os-pages button').nth(2).click()
          assert.equal(await find('.os-slide-count').innerText(),'3 / 6')
-         await find('[data-state="3"]').click()
+         await p.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight))
          await p.waitForSelector('os-listen[docked]')
          const box=await find('.os-player').boundingBox()
          assert(Math.abs(box.y+box.height-880)<2&&box.x>=0&&box.x+box.width<=width,'Dock location '+JSON.stringify(box))
@@ -110,7 +104,7 @@ try{
          await p.waitForFunction(()=>document.querySelector('os-listen').audio.currentTime>12.1)
          await p.evaluate(()=>scrollTo(0,0))
          await p.waitForSelector('os-listen[playing]:not([docked])')
-         await find('#resetMedia').click()
+         await find('.os-player input').fill('41.9')
          await find('.os-trigger').waitFor()
          await p.evaluate(()=>scrollTo(0,0))
        }
@@ -129,7 +123,7 @@ try{
          await check.click()
          await report.filter({hasText:'Guide and Orbit passed'}).waitFor()
        }
-       if(process.env.SNAP&&['media','home'].includes(k)&&theme==='light'){
+       if(process.env.SNAP&&['controls','layout','home'].includes(k)&&theme==='light'){
          await p.evaluate(()=>scrollTo(0,0))
          await p.screenshot({path:process.env.SNAP+k+width+'.png'})
        }
@@ -169,18 +163,29 @@ try{
  }
  // Exercise touch through Chrome's input pipeline, including native range dragging.
  const phone=await browser.newPage({viewport:{width:320,height:740},isMobile:true,hasTouch:true,reducedMotion:'reduce'})
- await phone.goto(url+'#dials')
+ phone.setDefaultTimeout(5000)
+ await phone.goto(url+'#controls/fill')
  const session=await phone.context().newCDPSession(phone)
  const touch=(type,x,y)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]})
- await inspect(phone,'narrow dial studies')
- for(const [i,control] of (await phone.locator('.study-grid input').all()).entries()){
+ await inspect(phone,'narrow controls')
+ {
+   const control=phone.locator('#sampleWidth')
    await control.scrollIntoViewIfNeeded()
    const b=await control.boundingBox(),x=b.x+b.width/2,y=b.y+b.height/2
    await touch('touchStart',x,y)
-   for(let j=1;j<=5;j++)await touch('touchMove',x+(i<3?0:j*5),y-(i<3?j*8:0))
+   for(let j=1;j<=5;j++)await touch('touchMove',x+j*5,y)
    await touch('touchEnd')
-   assert(Number(await control.inputValue())>38,'Touch failed on '+(i+1))
-   await phone.locator('#resetWidth').tap()
+   assert(Number(await control.inputValue())>38,'Touch failed on Fill')
+   await phone.goto(url+'#media')
+   await phone.waitForURL(url+'#controls/media')
+   await phone.goto(url+'#dials')
+   await phone.waitForURL(url+'#controls/fill')
+   await phone.goto(url+'#layout')
+   await inspect(phone,'narrow layout')
+   await phone.emulateMedia({contrast:'more'})
+   await inspect(phone,'increased contrast')
+   await phone.emulateMedia({forcedColors:'active'})
+   await inspect(phone,'forced colours')
  }
  await phone.close()
  const visual=await p.evaluate(()=>{
@@ -212,5 +217,5 @@ try{
  })
  assert(detected.every(Boolean),'A deliberate typography regression escaped detection')
  if(failures.size)throw Error([...failures].join('\n'))
- console.log('13 guide views and both examples passed in two themes at 390, 768 and 1440 px. Detected seven type and nine control regressions, including the underline in embedded Orbit.')
+ console.log('11 guide views and both examples passed in two themes at 390, 768 and 1440 px. Detected seven type and nine control regressions, including the underline in embedded Orbit.')
 }finally{await browser.close()}

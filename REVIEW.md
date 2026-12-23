@@ -10,9 +10,11 @@ The original guide documented the look of BrandOS. It left enough choices open f
 | A page could look plausible with incorrect styles. | audit.js checks visible text and the browser suite injects seven deliberate mistakes. | A modified size, weight, family, tracking, leading, style or case should fail. |
 | The shared stylesheet added a selection underline that the original BrandOS sheets never specified. The type audit passed it, and the guide skipped Orbit’s embedded document. | Restored the original fill and label treatment. The audit now checks the segmented group, common control dimensions and decoration, including in the embedded preview. | Compare Light and Dark against the Segment group in both vector sheets. The browser suite injects the old underline and other visual errors and requires detection. |
 
-## Open design decision
+## Component decisions
 
-[Dial studies](https://brandos-interface.classyauk32.chatgpt.site/#dials) compares Arc, Index, Disc, Line, Ruler and Fill with the same Orbit parameters. The standalone editor retains its existing native range controls. Choose a design before adding it to the shared library. Verify drag, keyboard and touch behaviour and compare both themes before reuse.
+Fill 06 is the numeric control for the guide and Orbit. See [Controls](https://brandos-interface.classyauk32.chatgpt.site/#controls). The media example is confined to navigation, Listen and slideshow controls. Older links redirect to the appropriate controls.
+
+The layout preview keeps the size choices separate from the slider. Selected buttons retain the reference fill, keyboard focus gets a visible outline, and increased contrast inverts selected labels. Test all four sizes, both themes, touch, keyboard and contrast preferences. Automated checks supplement manual review. A screen reader walkthrough remains useful.
 
 ## Decisions still requiring judgement
 

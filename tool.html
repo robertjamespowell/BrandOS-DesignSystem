@@ -10,9 +10,9 @@ header{margin-bottom:var(--os-lead)}
 .workspace{display:grid;grid-template-columns:minmax(0,1fr) 300px;align-items:start;gap:var(--os-page-gutter)}
 figure{background:var(--os-two);border-radius:var(--os-radius-m)}
 svg{width:100%;height:auto;max-height:75vh}
-form,label{display:grid;gap:var(--os-inset-m)}
-label{gap:8px}
-input{width:100%;margin:0;accent-color:var(--os-six)}
+form,[data-range]{display:grid;gap:var(--os-inset-m)}
+[data-range]{gap:8px}
+
 output{color:var(--os-five);font-variant-numeric:tabular-nums}
 @media(max-width:760px){.workspace{grid-template-columns:1fr}svg{max-height:42vh}}
 </style>
@@ -25,19 +25,16 @@ output{color:var(--os-five);font-variant-numeric:tabular-nums}
 <div class="workspace">
 <figure><svg data-artwork xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Overlapping elliptical orbits" viewBox="-300 -300 600 600"></svg></figure>
 <form class="os-panel">
-<div><h2 class="os-body">Shape</h2><p class="os-muted">Adjust the pattern, then save it as a vector drawing.</p></div>
-<label><span class="os-setting">Rings <output for="rings"></output></span><input id="rings" type="range" min="3" max="120" value="48"></label>
-<label><span class="os-setting">Width <output for="width"></output></span><input id="width" type="range" min="10" max="95" value="38"></label>
-<label><span class="os-setting">Rotation <output for="rotation"></output></span><input id="rotation" type="range" min="1" max="180" value="180"></label>
+<div><h2 class="os-body">Shape</h2></div>
+<div data-range><div class="os-setting"><label for="rings">Rings</label><output for="rings"></output></div><input class="os-fill" data-unit="" id="rings" type="range" min="3" max="120" value="48"></div>
+<div data-range><div class="os-setting"><label for="width">Width</label><output for="width"></output></div><input class="os-fill" data-unit="%" id="width" type="range" min="10" max="95" value="38"></div>
+<div data-range><div class="os-setting"><label for="rotation">Rotation</label><output for="rotation"></output></div><input class="os-fill" data-unit="°" id="rotation" type="range" min="1" max="180" value="180"></div>
 <div class="os-row"><button type="submit" class="os-btn os-solid"><span>Export SVG</span></button><button type="reset" class="os-btn"><span>Reset</span></button></div>
 </form></div></main>
 <script>
 const form=document.querySelector('form'), art=document.querySelector('svg')
 function draw(){
- const [count,ratio,angle]=Array.from(form.querySelectorAll('input'),(input,i)=>{
-   input.previousElementSibling.querySelector('output').value=input.value+['','%','°'][i]
-   return input.valueAsNumber
- })
+ const [count,ratio,angle]=Array.from(form.querySelectorAll('input'),input=>input.valueAsNumber)
  const colour=getComputedStyle(document.body).color
  art.innerHTML=Array.from({length:count},(_,i)=>`<ellipse rx="246" ry="${246*ratio/100}" transform="rotate(${i*angle/count})" fill="none" stroke="${colour}" stroke-width="1.1"/>`).join('')
 }

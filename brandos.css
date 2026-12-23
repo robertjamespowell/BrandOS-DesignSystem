@@ -277,3 +277,33 @@ os-slideshow>:is(svg,img,figure){display:block;width:100%;margin:0;animation:os-
 .os-pages button:is([aria-pressed=true],:hover):after{background:currentColor}
 .os-slide-count{position:absolute;bottom:10px;right:20px}
 @container(max-width:559px){.os-arrows{top:auto;bottom:56px;left:16px;justify-content:flex-start;gap:4px}.os-slide-count{right:16px}}
+
+/* Fill uses the native range for keyboard, pointer and assistive input. */
+.os-fill{width:100%;margin:0;display:block;cursor:ew-resize;accent-color:var(--os-six)}
+.os-fill[data-ready]{
+ appearance:none;min-width:0;height:var(--os-control-height);border:0;border-radius:var(--os-radius-s);padding:0;
+ background:linear-gradient(to right,var(--os-six) var(--fill),var(--os-three) var(--fill))
+}
+.os-fill::-webkit-slider-thumb{appearance:none;background:var(--os-six);width:2px;height:var(--os-control-height)}
+.os-fill::-moz-range-thumb{border:0;border-radius:0;background:var(--os-six);width:2px;height:var(--os-control-height)}
+.os-fill:disabled{opacity:.5;cursor:default}
+html.contrast .os-segment button[aria-pressed=true],html.contrast .os-nav[aria-current]{background:var(--os-six);color:var(--os-one)}
+html.contrast .os-fill:not(:focus-visible){outline:1px solid var(--os-five)}
+html.contrast .os-muted{color:var(--os-six)}
+html.contrast .os-btn:not(.os-solid,.os-ghost),html.contrast .os-chip,html.contrast .os-icon{border-color:var(--os-five)}
+@media(prefers-contrast:more){
+ .os-segment button[aria-pressed=true]{background:var(--os-six);color:var(--os-one)}
+ .os-fill{outline:1px solid var(--os-five)}
+ .os-ui .os-fill:focus-visible{outline:2px solid var(--os-six)}
+}
+@media(forced-colors:active){
+ html:root .os-segment button[aria-pressed=true],.os-chip[aria-pressed=true]{forced-color-adjust:none;color:HighlightText;background:Highlight}
+ .os-ui :focus-visible{outline-color:Highlight}
+ .os-fill[data-ready]{appearance:auto;background:none}
+ .os-fill::-webkit-slider-thumb{appearance:auto}
+ .os-switch:before{background:ButtonText!important}
+}
+.os-pop:not(:has(img,svg)){grid-template-columns:1fr;width:min(100cqw,300px)}
+.os-pages button:after{background:var(--os--dark--five)}
+.os-pages button[aria-pressed=true]:after{width:8px;height:8px}
+.os-player .os-read:focus-visible,os-listen[docked] .os-transport:focus-visible{outline-color:var(--media-ink)}

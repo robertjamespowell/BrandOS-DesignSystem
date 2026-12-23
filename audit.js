@@ -33,15 +33,22 @@ function auditInterface(root = document.querySelector('.os-ui')) {
           const dark=el.ownerDocument.documentElement.classList.contains('dark')
           const grey=v=>'rgb('+[v,v,v].join(', ')+')'
           const selected=pressed==='true', hover=el.matches(':hover')
-          const fill=selected?grey(dark?30:245):hover?grey(dark?22:250):'rgba(0, 0, 0, 0)'
-          const ink=selected||hover?grey(dark?240:20):grey(dark?152:95)
-          if(!el.disabled&&!el.getAnimations().some(a=>a.transitionProperty)){
+          const strong=selected&&(el.ownerDocument.documentElement.classList.contains('contrast')||view.matchMedia('(prefers-contrast: more)').matches)
+          const fill=strong?grey(dark?240:20):selected?grey(dark?30:245):hover?grey(dark?22:250):'rgba(0, 0, 0, 0)'
+          const ink=strong?grey(dark?18:255):selected||hover?grey(dark?240:20):grey(dark?152:95)
+          if(!view.matchMedia('(forced-colors: active)').matches&&!el.disabled&&!el.getAnimations().some(a=>a.transitionProperty)){
             if(s.backgroundColor!==fill)bad.push('selection fill')
             if(s.color!==ink)bad.push('label colour')
           }
         }
       }
       if(bad.length)findings.push('Control '+(el.ariaLabel||el.textContent.trim().slice(0,24))+' | '+bad.join(', '))
+    }
+    if(el.matches('input[type=range]')&&!el.closest('os-listen')){
+      const s=getStyle(el)
+      const fraction=(el.valueAsNumber-Number(el.min))/(Number(el.max||100)-Number(el.min))
+      if(!el.matches('.os-fill')||s.height!=='32px'||s.borderRadius!=='4px'||!near(parseFloat(s.getPropertyValue('--fill')),fraction*100))findings.push('Range '+el.id+' | expected Fill')
+      if(!el.labels.length&&!el.ariaLabel&&!el.hasAttribute('aria-labelledby'))findings.push('Range '+el.id+' | missing label')
     }
     const visibleText=[...el.childNodes].some(n=>n.nodeType===3 && n.textContent.trim())
     if (!visibleText && !el.matches('input:not([type=range]),select,textarea')) continue
