@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrandOS example</title>
+<link rel="stylesheet" href="brandos.css">
+<script defer src="brandos.js"></script>
+<body class="os-ui">
+<main class="os-column">
+  <header class="os-header">
+    <h1 class="os-h1">Interface</h1>
+    <h2 class="os-h2">Choose how the page looks</h2>
+  </header>
+  <div class="os-panel os-setting" style="margin-top:var(--os-after-intro)">
+    <span>Appearance</span>
+    <div class="os-segment" role="group" aria-label="Theme"><button type="button" value="Light" aria-pressed="true">Light</button><button type="button" value="Dark" aria-pressed="false">Dark</button></div>
+  </div>
+</main>
+<script>
+document.addEventListener('os-change', e => {
+  document.documentElement.classList.toggle('dark', e.detail.value === 'Dark')
+})
+</script>
+</body>
+</html>
