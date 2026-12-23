@@ -68,8 +68,9 @@ const keywords={agents:'agent instructions audit generative tool orbit starter A
 function results(){
  const q=$('#query').value.toLowerCase().trim()
  const keys=Object.keys(keywords).filter(k=>q.split(/\s+/).every(w=>(routes[k].join(' ')+' '+keywords[k]).toLowerCase().includes(w)))
- $('#results').innerHTML=q?`<p class="os-muted" role="status">${keys.length?keys.length+' matching '+(keys.length===1?'page':'pages'):'No matches. Try “buttons” or “colour”.'}</p>${keys.map(result).join('')}`:
- '<p class="os-muted">Suggested</p>'+['type','colour','controls','layout','files'].map(k=>`<a class="asklink" href="#${k}">${routes[k][0]}${icon('ArrowRight',14)}</a>`).join('')
+ $('#results [role=status]').textContent=!q?'Suggested':keys.length?keys.length+' matching '+(keys.length===1?'page':'pages'):'No matches. Try “buttons” or “colour”.'
+ $('#result-links').innerHTML=q?keys.map(result).join(''):
+ ['type','colour','controls','layout','files'].map(k=>`<a class="asklink" href="#${k}">${routes[k][0]}${icon('ArrowRight',14)}</a>`).join('')
 }
 function search(){
  asking=true;menu=false;renderShell()
