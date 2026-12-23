@@ -14,7 +14,7 @@ for (const [i,key] of roles.entries()){
  assert(css.includes(`.os-${key} { font: 400 var(--os-text-${key})/${leading} var(--os-font-${face}); letter-spacing: ${tracking}; text-transform: ${transform}; }`))
 }
 for(const [mode,steps] of Object.entries(t.colours))for(const [key,value] of Object.entries(steps))assert(css.includes(`--os--${mode}--${key}: ${value};`))
-for(const f of ['guide/layout.css','guide/app.js','guide/agents.js','tool.html','example.html']){
+for(const f of ['guide/layout.css','guide/app.js','guide/media.js','guide/agents.js','tool.html','example.html']){
  const src=read(f).replace(/\.art\.type\{[^}]*\}/g,'').replace(/<div class="os-stage" data-artwork>.*?<\/div>/g,'')
  assert.doesNotMatch(src,/(?:font(?:-size|-weight|-family|-style)?|letter-spacing|--os-text-[\w-]+)\s*:(?!inherit\b)/i,'Custom interface type in '+f)
 }

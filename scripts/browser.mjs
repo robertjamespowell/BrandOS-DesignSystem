@@ -8,7 +8,7 @@ try{
  p.on('pageerror',e=>failures.add(e.message))
  p.setDefaultTimeout(4000)
  const url=pathToFileURL('index.html').href
- const routes=['home','type','colour','space','icons','motion','controls','panels','layout','files','agents']
+ const routes=['home','media','type','colour','space','icons','motion','controls','panels','layout','files','agents']
  async function inspect(page,key){
    const result=await page.evaluate(async()=>{
      await document.fonts.ready
@@ -28,13 +28,66 @@ try{
        await p.goto(url+'#'+k)
        await p.waitForFunction(k=>current===k,k)
        await inspect(p,k)
+       if(k==='media'){
+         const shot=async name=>{if(process.env.SNAP&&theme==='light')await p.screenshot({path:process.env.SNAP+name+width+'.png'})}
+         const find=sel=>p.locator(sel)
+         const small=await find('.os-menu-toggle').isVisible()
+         if(small){
+           await find('.os-menu-toggle').press('Enter')
+           assert(await find('.os-nav-strip summary').first().evaluate(el=>el===document.activeElement))
+         }
+         const item=find('.os-nav-strip summary').first()
+         if(small)await item.click()
+         else await item.hover()
+         await find('.os-pop a').first().waitFor()
+         if(!small)assert((await find('.os-pop').first().boundingBox()).width>=500)
+         await inspect(p,'nav preview')
+         await shot('pop')
+         await p.keyboard.press('Escape')
+         await p.mouse.move(0,0)
+         await find('.os-trigger').click()
+         await p.waitForFunction(()=>document.querySelector('os-listen').audio.currentTime>0.1)
+         await inspect(p,'playing')
+         await shot('playing')
+         await find('.os-transport').click()
+         await p.waitForSelector('os-listen[active]:not([playing])')
+         await find('.os-player input').fill('12')
+         await find('.os-duration').click()
+         await find('.os-rate').click()
+         await find('.os-read').click()
+         await find('blockquote').waitFor()
+         await inspect(p,'paused')
+         await find('.os-read').click()
+         await find('.os-arrows button').last().click()
+         assert.equal(await find('os-slideshow>svg:visible').count(),1)
+         assert.equal(await find('.os-slide-count').innerText(),'2 / 6')
+         await p.keyboard.press('ArrowLeft')
+         assert.equal(await find('.os-slide-count').innerText(),'1 / 6')
+         await find('.os-arrows button').first().click()
+         assert.equal(await find('.os-slide-count').innerText(),'6 / 6')
+         await find('.os-pages button').nth(2).click()
+         assert.equal(await find('.os-slide-count').innerText(),'3 / 6')
+         await find('[data-state="3"]').click()
+         await p.waitForSelector('os-listen[docked]')
+         const box=await find('.os-player').boundingBox()
+         assert(Math.abs(box.y+box.height-880)<2&&box.x>=0&&box.x+box.width<=width,'Dock location '+JSON.stringify(box))
+         await inspect(p,'docked')
+         await shot('dock')
+         await find('.os-transport').click()
+         await p.waitForFunction(()=>document.querySelector('os-listen').audio.currentTime>12.1)
+         await p.evaluate(()=>scrollTo(0,0))
+         await p.waitForSelector('os-listen[playing]:not([docked])')
+         await find('#resetMedia').click()
+         await find('.os-trigger').waitFor()
+         await p.evaluate(()=>scrollTo(0,0))
+       }
        if(k==='agents'){
          await p.locator('#checkType').click()
          await p.locator('#report:not(:empty)').waitFor()
          const editor=p.frameLocator('#orbit')
          await editor.locator('ellipse').first().waitFor({state:'attached'})
        }
-       if(process.env.SNAP&&['home','agents'].includes(k)&&theme==='light'){
+       if(process.env.SNAP&&['media','home'].includes(k)&&theme==='light'){
          await p.evaluate(()=>scrollTo(0,0))
          await p.screenshot({path:process.env.SNAP+k+width+'.png'})
        }
@@ -74,5 +127,5 @@ try{
  })
  assert(detected.every(Boolean),'A deliberate typography regression escaped detection')
  if(failures.size)throw Error([...failures].join('\n'))
- console.log('11 guide views and both examples passed in two themes at 390, 768 and 1440 px. All seven deliberate regressions were detected.')
+ console.log('12 guide views and both examples passed in two themes at 390, 768 and 1440 px. All seven deliberate regressions were detected.')
 }finally{await browser.close()}

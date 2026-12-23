@@ -33,6 +33,14 @@ Only badges use Unica 77 Mono LL, uppercase. Code uses the caption style and kee
 - Reuse icons/ at 18 px in 32 px actions or 14 px in compact 24 px actions. Give icon buttons accessible names. Use the shared 200 ms transition and respect reduced motion. No decorative movement, glow, gradients, shadows, ornamental cards or unrelated metrics in the UI.
 - Mark only the actual creative output with data-artwork. This exception permits custom type, colour and motion inside the work. Never include its toolbar, captions, settings or export controls in that boundary.
 
+## Media controls
+
+Use the [working examples](https://brandos-interface.classyauk32.chatgpt.site/#media) for editorial screens. Load brandos.js with defer and put these controls on a dark surface within os-ui. Keep the system caption style, 32 px actions, 8 px inner corners and 12 px outer navigation and player corners. Keep the translucent treatment local to media controls.
+
+- Use os-top-nav for grouped destinations. Include real links, a current section and a compact menu. Check hover, keyboard and touch. Keep the primary action reachable on phones.
+- Use os-listen for a recording with a matching transcript. Keep one player across empty, active, playing and docked states. Preserve time and speed while scrolling. Never start sound on page load.
+- Use os-slideshow for a sequence of related works. Provide descriptive alternatives. Show one item at a time. Let the reader advance with buttons, keys or a swipe. Never autoplay.
+
 ## Before delivery
 
 Load audit.js during development. After fonts load, run auditInterface() in the page and fail the test on any returned issue. Check every view, including menus, in light and dark at 390, 768 and 1440 px. Also inspect narrow windows, keyboard focus, contrast, wrapping and zoom. Test real actions, reset, export and failure paths. Report what was verified and any fallback fonts. A passing type check cannot judge intent or visual hierarchy.

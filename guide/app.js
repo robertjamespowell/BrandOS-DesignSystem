@@ -22,13 +22,14 @@ const routes={
  space:['Spacing & shape','Grid','Choose the space inside a component by its purpose and size.',['Spacing','Insets','Corners']],
  icons:['Icons','Compass','Draw on a 24 px grid with a 1.5 px stroke and rounded ends.',['Library','Sizes']],
  motion:['Motion','Signal','Give each change a clear end. Keep the interface still while people read.',['Transitions','Timing']],
+ media:['Media controls','Image','Top navigation, a listening bar and slideshow controls in one working example.',['Navigation','Listen','Slideshow','Use']],
  controls:['Controls','Spark','Use one main action. Keep filters, settings and status labels distinct.',['Buttons','Filters','Status','Settings','Copy']],
  panels:['Panels & tables','Layers','Group a single idea, show a piece of work or help someone choose a file.',['Text panels','Specimen','Search result','Asset table']],
  layout:['Page layout','SidebarPanel','The reading column stays the same width as the side panels open and close.',['Preview','Breakpoints','Navigation','Search panel']],
  agents:['For agents','File','Build a new interface with the same type, controls and layout rules.',['Start','Roles','Starter','Checks','Instructions']],
  files:['Files','Download','Use the styles, design values and examples in a new interface.',['Downloads','Getting started','Source notes']]
 }
-const groups={type:'Foundations',controls:'Components',agents:'Resources'}
+const groups={type:'Foundations',media:'Components',agents:'Resources'}
 const idFor=s=>s.toLowerCase().replaceAll(' ','-')
 let current='home',collapsed=false,asking=false,menu=false,dark=false,timer,manualClose=false
 const mobile=matchMedia('(max-width:1023.98px)')
@@ -41,7 +42,7 @@ function renderShell(){
  return (groups[k]?`<p class="group os-muted">${groups[k]}</p>`:'')+
  `<a aria-label="${t}" class="os-nav" href="#${k}" ${active?'aria-current="page"':''}>${icon(i)}<span class="name">${t}</span>${items.length?`<span class="end" style="transform:rotate(${open?180:0}deg)">${icon('ChevronDown',14)}</span>`:''}</a>`+
  (open&&items.length?`<div class="sub">${items.map(s=>`<a href="#${k}/${idFor(s)}">${s}</a>`).join('')}</div>`:'')
- }).join('')}</nav><div class="railBottom"><a class="os-badge os-muted" href="http://gdl.ltd" target="_blank" rel="noreferrer">Built by GO Design Lab</a></div>`
+ }).join('')}</nav><div class="railBottom"><span class="os-badge os-muted">BUILT BY ROBERT JAMES POWELL</span></div>`
  const narrow=collapsed&&!mobile.matches
  $('#rail').classList.toggle('os-collapsed',narrow)
  $('#rail').hidden=mobile.matches&&!menu
@@ -64,7 +65,7 @@ function result(k){
  let [t,i,d]=routes[k]
  return `<a class="os-result" href="#${k}"><div class="os-page-icon">${icon(i,24)}</div>${pair(t,d)}</a>`
 }
-const keywords={agents:'agent instructions audit generative tool orbit starter AGENTS.md',type:'unica 77 mono face font body caption size title weight characters tracking',colour:'color grey palette contrast hex theme neutral background grey gray dark mode light text',space:'gaps padding inset radius grid shape margin corners',icons:Object.keys(icons).join(' ')+' svg stroke',motion:'ease duration easing speed hover reveal animation',controls:'button primary secondary outline ghost chips switch toggle segmented copy clipboard disabled focus pressed',panels:'table bento assets card results specimen',layout:'responsive phone tablet mobile desktop sidebar column rails margins search header grid',files:'token json css code developer download source'}
+const keywords={media:'navigation top nav audio listen slideshow gallery playing paused docked media controls',agents:'agent instructions audit generative tool orbit starter AGENTS.md',type:'unica 77 mono face font body caption size title weight characters tracking',colour:'color grey palette contrast hex theme neutral background grey gray dark mode light text',space:'gaps padding inset radius grid shape margin corners',icons:Object.keys(icons).join(' ')+' svg stroke',motion:'ease duration easing speed hover reveal animation',controls:'button primary secondary outline ghost chips switch toggle segmented copy clipboard disabled focus pressed',panels:'table bento assets card results specimen',layout:'responsive phone tablet mobile desktop sidebar column rails margins search header grid',files:'token json css code developer download source'}
 function results(){
  const q=$('#query').value.toLowerCase().trim()
  const keys=Object.keys(keywords).filter(k=>q.split(/\s+/).every(w=>(routes[k].join(' ')+' '+keywords[k]).toLowerCase().includes(w)))
@@ -88,7 +89,7 @@ function atlas(){
  spacing:[4,8,16].map(r=>`<i style="border-radius:${r}px"></i>`).join(''),
  cards:'<span class="paper"><i></i><i></i><i></i></span>'.repeat(2)
  }
- return '<div class="atlas">'+[['type','type','Unica 77 LL & Mono'],['colour','colour','Light & dark'],['icons','icons',Object.keys(icons).length+' symbols'],['controls','controls','Actions, filters & settings'],['layout','screen','Navigation & grids'],['motion','motion','Timing & easing'],['space','spacing','Insets & corners'],['panels','cards','Content & assets']].map(([k,cl,d])=>`<a class="tile" href="#${k}"><div aria-hidden="true" class="art ${cl}" ${cl==="type"?"data-artwork":""}>${art[cl]}</div><div class="legend">${pair(routes[k][0],d)}${icon('ArrowRight')}</div></a>`).join('')+'</div>'+section('resources','Design files','',fileTable())
+ return `<a class="media-tile" href="#media"><span><span class="os-h3">Media controls</span><br><span class="os-muted">Navigation, Listen and slideshow</span></span>${study(0)}</a><div class="atlas" style="margin-top:16px">`+[['type','type','Unica 77 LL & Mono'],['colour','colour','Light & dark'],['icons','icons',Object.keys(icons).length+' symbols'],['controls','controls','Actions, filters & settings'],['layout','screen','Navigation & grids'],['motion','motion','Timing & easing'],['space','spacing','Insets & corners'],['panels','cards','Content & assets']].map(([k,cl,d])=>`<a class="tile" href="#${k}"><div aria-hidden="true" class="art ${cl}" ${cl==="type"?"data-artwork":""}>${art[cl]}</div><div class="legend">${pair(routes[k][0],d)}${icon('ArrowRight')}</div></a>`).join('')+'</div>'+section('resources','Design files','',fileTable())
 }
 function curve(){return `<svg viewBox="0 0 320 160" fill="none" aria-hidden="true"><g stroke="currentColor"><path opacity=".3" stroke-dasharray="2 4" d="M24 136H296V24H24Z M24 136L296 24"/><path stroke-width="1.5" d="M24 136C78.4 136 24 24 296 24"/><path opacity=".6" d="M24 136H78.4 M296 24H24"/></g>${[[24,136],[78.4,136],[24,24],[296,24]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="currentColor"/>`).join('')}</svg>`}
 function screenArt(){return `<svg viewBox="0 0 320 160" aria-hidden="true"><rect x="22" y="8" width="276" height="144" rx="6" fill="var(--os-one)" stroke="var(--os-four)"/><g fill="var(--os-three)"><rect x="28" y="14" width="60" height="132" rx="4"/><rect x="226" y="14" width="66" height="132" rx="4"/></g><g fill="currentColor"><rect x="100" y="28" width="64" height="9"/><rect x="100" y="43" width="106" height="3"/><rect x="100" y="50" width="88" height="3"/>${[0,1,2,3,4,5].map(i=>`<rect x="${100+i*19}" y="65" width="16" height="68" opacity=".15"/><rect x="36" y="${28+i*11}" width="${i%2?27:36}" height="3" opacity="${i?'.4':'1'}"/>`).join('')}<rect x="234" y="28" width="38" height="3"/><rect x="234" y="39" width="30" height="3" opacity=".4"/></g></svg>`}
@@ -180,13 +181,20 @@ function files(){
 }
 function showPage(){
  const [k,id]=location.hash.slice(1).split('/')
+ if(current==='media'&&k==='media'&&$('os-listen')){
+   menu=asking=false;renderShell()
+   if(id&&document.getElementById(id))document.getElementById(id).scrollIntoView()
+   else window.scrollTo(0,0)
+   return
+ }
  current=Object.hasOwn(routes,k)?k:'home';menu=asking=manualClose=false
  renderShell()
  const [t,i,d]=routes[current]
- const render={home:atlas,agents,type:typography,colour:colours,space:spacing,icons:library,motion,controls,panels,layout,files}[current]
+ const render={home:atlas,media,agents,type:typography,colour:colours,space:spacing,icons:library,motion,controls,panels,layout,files}[current]
  document.title=t+' · Interface Design System'
  $('#page').innerHTML=`<header><h1 class="os-h1">${current==='home'?'Interface Design System':t}</h1><p class="intro ${current==='home'?'os-h2':'os-h3'}">${d}</p>${current==='home'?'<div class="os-row"><a class="os-btn os-solid" href="#agents"><span>For agents</span></a><a class="os-btn" href="'+repository+'"><span>GitHub</span></a></div>':''}</header>${render()}`
  adjustTitle()
+ if(current==='media')mountMedia()
  if(current==='agents')mountAgents()
  if(current==='layout'){
  $('#width').oninput=()=>{if(+$('#width').value<1024)$$('#page .os-switch').forEach(b=>b.setAttribute('aria-checked','false'));diagram()};diagram()

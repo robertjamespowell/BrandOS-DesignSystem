@@ -12,6 +12,12 @@ Use [tokens.json](tokens.json) for measurements. Reuse the [33 vector icons](ico
 
 ![Light reference sheet](BrandOS-light.svg)
 
+## Media controls
+
+[Try the navigation, Listen player and slideshow](https://brandos-interface.classyauk32.chatgpt.site/#media). Each example includes markup to copy. Load brandos.js with defer. Supply your own links, audio, transcript and slides. The shared components have no dependency on the demo assets.
+
+The interaction study draws on [Geometric Behaviors by Mouthwash Studio](https://mouthwash.studio/research/geometric-behaviors/). The six line drawings are generated in [guide/media.js](guide/media.js). The guide includes an unchanged MP3 from Wikimedia Commons of [Neil Carmichael reading Ozymandias by Percy Bysshe Shelley](https://commons.wikimedia.org/wiki/File:Percy_Shellys_Ozymandias.ogg), licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Keep the credit and licence with the recording.
+
 ## Verify new screens
 
 Load [audit.js](audit.js) in development. After the page settles, run the following in a browser test for each view and theme.
