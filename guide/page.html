@@ -8,7 +8,12 @@
 <header id="mobile"></header>
 <aside id="rail" class="os-rail" aria-label="Library"></aside>
 <div id="utilities" class="os-row"></div>
-<aside id="ask" class="os-rail os-ask" aria-label="Search the library" hidden></aside>
+<aside id="ask" class="os-rail os-ask" aria-label="Search the library" hidden>
+  <div class="searchbar">
+    <input type="search" id="query" aria-label="Search the guide" placeholder="Search the guide" aria-controls="results">
+  </div>
+  <div id="results"></div>
+</aside>
 <main class="os-main" id="content" tabindex="-1"><div id="page"></div></main>
 <div id="notice" role="status"></div>
 <script>/*DATA*/

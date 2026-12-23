@@ -73,10 +73,14 @@ function results(){
 }
 function search(){
  asking=true;menu=false;renderShell()
- $('#ask').innerHTML=`<div class="searchbar">${icon('Search')}<input type="search" id="query" placeholder="Search the guide" aria-label="Search the guide">${ib('close','Close','Close search')}</div><div id="results"></div>`
- $('#query').oninput=results;results();$('#query').focus()
- $('#query').onkeydown=e=>{if(e.key==='Enter')$('#results a')?.click()}
+ $('#query').value=''
+ results()
+ $('#query').focus()
 }
+$('.searchbar').insertAdjacentHTML('afterbegin',icon('Search'))
+$('.searchbar').insertAdjacentHTML('beforeend',ib('close','Close','Close search'))
+$('#query').oninput=results
+$('#query').onkeydown=e=>{if(e.key==='Enter')$('#results a')?.click()}
 function atlas(){
  const cards=[['type','Aa','Unica 77 LL & Mono'],['colour',Object.keys(tokens.colours.light).map(k=>`<i class="stripe" style="background:var(--os-${k})"></i>`).join(''),'Light & dark']]
  return '<div class="atlas">'+cards.map(([k,art,label])=>`<a class="tile" href="#${k}"><div aria-hidden="true" class="art ${k}" data-artwork>${art}</div><div class="legend">${pair(routes[k][0],label)}${icon('ArrowRight')}</div></a>`).join('')+
@@ -191,6 +195,7 @@ function focusSection(id){
  el.scrollIntoView()
 }
 function showPage(){
+ const navigating=!!$('#page h1')
  let [k,id]=location.hash.slice(1).split('/')
  if(k==='media'||k==='dials'){
    const target=k==='dials'?'fill':({navigation:'navigation',listen:'listen',slideshow:'slideshow','player-style':'listen','gallery-style':'slideshow','header-style':'navigation'})[id]||'media'
@@ -199,9 +204,8 @@ function showPage(){
  }
  if(current==='controls'&&k===current&&$('os-listen')){
    menu=asking=false;renderShell()
-   $('main').focus({preventScroll:true})
    if(id&&document.getElementById(id))focusSection(id)
-   else window.scrollTo(0,0)
+   else {window.scrollTo(0,0);$('main').focus({preventScroll:true})}
    return
  }
  current=Object.hasOwn(routes,k)?k:'home';menu=asking=manualClose=false
@@ -218,9 +222,11 @@ function showPage(){
  }
  if(current==='type')$('#tester').oninput=e=>$$('.sample').forEach(a=>a.textContent=e.target.value||'Interface')
  if(current==='icons')$('#iconFilter').oninput=e=>{$$('.glyph').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(e.target.value.toLowerCase().trim()));$('#noIcons').hidden=!!$('.glyph:not([hidden])')}
- $('main').focus({preventScroll:true})
  if(id&&document.getElementById(id))focusSection(id)
- else window.scrollTo(0,0)
+ else {
+   window.scrollTo(0,0)
+   if(navigating)$('main').focus({preventScroll:true})
+ }
 }
 function notice(s){clearTimeout(timer);$('#notice').textContent=s;timer=setTimeout(()=>$('#notice').textContent='',2100)}
 async function clipboard(value){

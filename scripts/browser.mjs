@@ -19,9 +19,43 @@ try{
    })
    for(const item of result) failures.add(key+' '+item)
  }
+ async function assertFocus(selector){
+   await p.waitForSelector(selector+':focus-visible')
+   const ring=await p.locator(selector).evaluate(el=>{
+     const s=getComputedStyle(el),box=el.getBoundingClientRect()
+     return s.outlineStyle==='solid'&&parseFloat(s.outlineWidth)>=2&&
+       s.outlineColor!=='transparent'&&box.right>0&&box.left<innerWidth&&box.top<innerHeight&&box.bottom>0
+   })
+   assert(ring,'Missing visible keyboard focus on '+selector)
+ }
  for(const width of [390,768,1440]){
    await p.setViewportSize({width,height:900})
    await p.goto(url)
+   await p.keyboard.press('Tab')
+   await assertFocus('.skip')
+   await p.keyboard.press('Enter')
+   await assertFocus('main')
+   const tile=p.locator('.tile').first()
+   await tile.hover()
+   const arrow=tile.locator('.legend svg')
+   assert.equal(await arrow.evaluate(el=>getComputedStyle(el).transform),'none')
+   await p.emulateMedia({reducedMotion:'no-preference'})
+   await p.waitForFunction(()=>getComputedStyle(document.querySelector('.legend svg')).transform!=='none')
+   await p.emulateMedia({reducedMotion:'reduce'})
+   await p.mouse.move(0,0)
+   await tile.press('Enter')
+   await p.waitForURL(url+'#type')
+   await p.locator('#type-scale').waitFor()
+   await assertFocus('main')
+   await p.keyboard.press('Control+k')
+   const search=p.getByRole('searchbox',{name:'Search the guide',exact:true})
+   await search.fill('typography')
+   await assertFocus('#query')
+   await p.keyboard.press('Escape')
+   if(width===1440){
+     await p.locator('nav a[href="#type/type-scale"]').press('Enter')
+     await assertFocus('#type-scale h2')
+   }
    for(const theme of ['light','dark']){
      if(theme==='dark')await p.getByRole('button',{name:'Use dark theme'}).click()
      for(const k of routes){
@@ -74,6 +108,11 @@ try{
          await p.mouse.move(0,0)
          await find('.os-trigger').click()
          await p.waitForFunction(()=>document.querySelector('os-listen').audio.currentTime>0.1)
+         const wave=find('os-listen .os-rate path').first()
+         assert.equal(await wave.evaluate(el=>getComputedStyle(el).animationName),'none')
+         await p.emulateMedia({reducedMotion:'no-preference'})
+         assert.equal(await wave.evaluate(el=>getComputedStyle(el).animationName),'os-audio')
+         await p.emulateMedia({reducedMotion:'reduce'})
          await inspect(p,'playing')
          await shot('playing')
          await find('.os-transport').click()
@@ -141,6 +180,11 @@ try{
      await p.goto(pathToFileURL(file).href)
      await p.addScriptTag({path:'audit.js'})
      await inspect(p,file)
+     if(file==='example.html'){
+       assert.equal(await p.getByRole('heading').count(),1)
+       assert.equal(await p.getByRole('group',{name:'Appearance'}).getByRole('button').count(),2)
+       assert.equal(await p.locator('p.os-h2').count(),1)
+     }
      const darkButton=p.getByRole('button',{name:'Dark'})
      await darkButton.hover()
      await inspect(p,file+' hover')
@@ -170,6 +214,7 @@ try{
  await inspect(phone,'narrow controls')
  {
    const control=phone.locator('#sampleWidth')
+   assert((await control.boundingBox()).height>=32,'Fill needs a full-height touch target')
    await control.scrollIntoViewIfNeeded()
    const b=await control.boundingBox(),x=b.x+b.width/2,y=b.y+b.height/2
    await touch('touchStart',x,y)

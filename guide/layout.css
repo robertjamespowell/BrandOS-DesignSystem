@@ -3,6 +3,14 @@ body{margin:0}
 html{scroll-padding-top:88px;scrollbar-width:none}
 .skip{position:fixed;left:-100%;top:8px;background:var(--os-one);padding:8px;z-index:12}
 .skip:focus{left:8px}
+.skip:focus-visible,main:focus-visible,#page [tabindex="-1"]:focus-visible{
+ outline:2px solid var(--os-six);
+ outline-offset:2px
+}
+.os-ui main:focus-visible{outline-offset:-2px}
+@media(forced-colors:active){
+ .skip:focus-visible,main:focus-visible,#page [tabindex="-1"]:focus-visible{outline-color:Highlight}
+}
 #mobile{display:none}
 #utilities{position:fixed;right:24px;top:24px;z-index:3}
 #rail,#ask{display:flex;flex-direction:column;overflow:visible}
@@ -28,7 +36,6 @@ input::placeholder{color:var(--os-five)}
 .asklink{display:flex;width:100%;padding:10px 12px;justify-content:space-between;align-items:center;border-radius:8px;text-align:left}
 #results p{padding:0 12px 6px}
 #results .os-result{margin:0 4px 8px}
-main:focus{outline:0!important}
 main{container-type:inline-size}
 #page{max-width:984px;margin:auto;padding:88px 56px 100px;overflow-wrap:anywhere}
 .intro{margin:4px 0 0;color:var(--os-five);max-width:39ch;text-wrap:pretty}
@@ -44,8 +51,10 @@ section>p,.note{color:var(--os-five);max-width:65ch;margin-top:16px}
 .tile .legend{display:flex;justify-content:space-between;padding:16px;align-items:center;gap:8px}
 .tile .legend>div{min-width:0}
 .tile:hover .legend{background:var(--os-two)}
-.legend svg{transition:transform .2s var(--os-ease)}
-.tile:hover .legend svg{transform:translateX(3px)}
+@media(prefers-reduced-motion:no-preference){
+ .legend svg{transition:transform var(--os-duration) var(--os-ease)}
+ .tile:hover .legend svg{transform:translateX(3px)}
+}
 .art.type{font-size:min(18cqw,180px);letter-spacing:-.06em;line-height:1;padding-right:.06em}
 .art.type:before,.art.type:after{position:absolute;content:"";left:0;right:0;top:calc(50% - .35em);height:1px;background:color-mix(in srgb,var(--os-six) 14%,transparent)}
 .art.type:after{top:calc(50% + .36em)}
@@ -126,7 +135,6 @@ nav .group{color:var(--os-six)}
 .os-rail.os-collapsed nav .os-nav{border:0}
 
 @media(max-width:360px){#mobile{padding-inline:8px}#mobile .os-row{gap:4px}}
-#page [tabindex="-1"]:focus{outline:0}
 #page>header h1{text-wrap:balance}
 #page>header .os-row{margin-top:24px}
 .os-body .os-muted{font:inherit}

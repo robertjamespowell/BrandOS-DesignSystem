@@ -98,6 +98,7 @@ html.dark {
 .os-caption { font: 400 var(--os-text-caption)/140% var(--os-font-sans); letter-spacing: normal; text-transform: none; }
 .os-badge { font: 400 var(--os-text-badge)/120% var(--os-font-mono); letter-spacing: 1px; text-transform: uppercase; }
 /* Interface Design System | standalone components. Use within .os-ui. */
+/* Licensed local faces only. The system stacks above also work offline without Unica. */
 @font-face{font-family:"Unica 77 LL";src:local("Unica_77LL-Regular"),local("Unica 77 LL"),local("Unica 77 LL Regular"),local("Unica77LL-Regular");font-weight:400;font-display:swap}
 @font-face{font-family:"Unica 77 Mono LL";src:local("Unica 77 Mono LL Regular"),local("Unica77MonoLL-Regular");font-weight:400;font-display:swap}
 :root{color-scheme:light}
@@ -254,10 +255,12 @@ os-listen[active] .os-player{animation:os-enter var(--os-duration) var(--os-ease
 .os-player .os-rate{width:32px;display:grid;place-items:center}
 .os-rate span,.os-rate:is(:hover,:focus-visible,.adjusted) svg{display:none}
 .os-rate:is(:hover,:focus-visible,.adjusted) span{display:inline}
-os-listen[playing] .os-mark-wave path{animation:os-audio .68s ease-in-out infinite alternate;transform-origin:center}
-os-listen[playing] .os-mark-wave path:nth-child(2n){animation-delay:-.44s}
-os-listen[playing] .os-mark-wave path:nth-child(3n){animation-delay:-.22s}
-@keyframes os-audio{from{transform:scaleY(.4)}to{transform:scaleY(1.2)}}
+@media(prefers-reduced-motion:no-preference){
+ os-listen[playing] .os-mark-wave path{animation:os-audio .68s ease-in-out infinite alternate;transform-origin:center}
+ os-listen[playing] .os-mark-wave path:nth-child(2n){animation-delay:-.44s}
+ os-listen[playing] .os-mark-wave path:nth-child(3n){animation-delay:-.22s}
+ @keyframes os-audio{from{transform:scaleY(.4)}to{transform:scaleY(1.2)}}
+}
 os-listen blockquote{max-width:fit-content;text-align:left;margin:24px auto;white-space:pre-line}
 os-listen[docked] .os-player{
  position:fixed;bottom:max(20px,env(safe-area-inset-bottom));left:var(--dock-center,50%);transform:translateX(-50%);
