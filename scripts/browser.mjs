@@ -1,5 +1,6 @@
 import {chromium} from 'playwright'
 import {pathToFileURL} from 'node:url'
+import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome'})
 try{
@@ -31,6 +32,14 @@ try{
  for(const width of [390,768,1440]){
    await p.setViewportSize({width,height:900})
    await p.goto(url)
+   // Programmatic focus after pointer input can reveal the link without :focus-visible.
+   await p.mouse.click(3,3)
+   await p.locator('.skip').focus()
+   assert.deepEqual(await p.locator('.skip').evaluate(el=>{
+     const style=getComputedStyle(el)
+     return [el.getBoundingClientRect().left,style.outlineStyle,style.outlineWidth]
+   }),[8,'solid','2px'])
+   await p.reload()
    await p.keyboard.press('Tab')
    await assertFocus('.skip')
    await p.keyboard.press('Enter')
@@ -70,13 +79,15 @@ try{
          for(const [label,w] of Object.entries({S:390,M:820,L:1440,XL:1920})){
            const size=p.locator('#preview .os-segment button[value="'+label+'"]')
            await size.click()
-           assert.equal(await size.getAttribute('aria-pressed'),'true')
+           assert.equal(await size.getAttribute('aria-checked'),'true')
            assert.equal(await p.locator('#width').inputValue(),String(w))
            await inspect(p,'Window '+label)
          }
+         await p.getByRole('radio',{name:'XL',exact:true}).press('ArrowRight')
+         assert.equal(await p.locator('#width').inputValue(),'390')
          await p.locator('#width').fill('1024')
          await p.locator('#width').press('ArrowLeft')
-         assert.equal(await p.locator('.os-segment button[aria-pressed=true]').innerText(),'M')
+         assert.equal(await p.locator('.os-segment button[aria-checked=true]').innerText(),'M')
          assert.match(await p.locator('#measure').innerText(),/1023 px/)
          await inspect(p,'Window keyboard')
        }
@@ -150,11 +161,11 @@ try{
        if(k==='agents'){
          const editor=p.frameLocator('#orbit')
          await editor.locator('ellipse').first().waitFor({state:'attached'})
-         await editor.getByRole('button',{name:theme==='dark'?'Dark':'Light'}).click()
+         await editor.getByRole('radio',{name:theme==='dark'?'Dark':'Light'}).click()
          const check=p.locator('#checkType'), report=p.locator('#report')
          await check.click()
          await report.filter({hasText:'Guide and Orbit passed'}).waitFor()
-         const selected=editor.locator('.os-segment button[aria-pressed=true]')
+         const selected=editor.locator('.os-segment button[aria-checked=true]')
          await selected.evaluate(b=>b.style.boxShadow='inset 0 -2px currentColor')
          await check.click()
          await report.filter({hasText:/Orbit .*unexpected decoration/}).waitFor()
@@ -182,15 +193,29 @@ try{
      await inspect(p,file)
      if(file==='example.html'){
        assert.equal(await p.getByRole('heading').count(),1)
-       assert.equal(await p.getByRole('group',{name:'Appearance'}).getByRole('button').count(),2)
+       assert.equal(await p.getByRole('radiogroup',{name:'Appearance'}).getByRole('radio').count(),2)
        assert.equal(await p.locator('p.os-h2').count(),1)
      }
-     const darkButton=p.getByRole('button',{name:'Dark'})
+     await p.keyboard.press('Tab')
+     await assertFocus('.os-segment [aria-checked=true]')
+     const darkButton=p.getByRole('radio',{name:'Dark'})
      await darkButton.hover()
      await inspect(p,file+' hover')
      await darkButton.click()
      await inspect(p,file)
-     await p.keyboard.press('Shift+Tab')
+     assert.equal(await p.locator('.os-segment [tabindex="0"]').count(),1)
+     if(file==='tool.html'){
+       await p.keyboard.press('Tab')
+       assert.equal(await p.locator('.os-segment :focus').count(),0)
+       await p.keyboard.press('Shift+Tab')
+       await assertFocus('.os-segment [aria-checked=true]')
+     }
+     for(const [key,value] of [['ArrowRight','Light'],['ArrowDown','Dark'],['Home','Light'],['ArrowUp','Dark'],['ArrowLeft','Light'],['End','Dark'],['Space','Dark']]){
+       await p.keyboard.press(key)
+       assert.equal(await p.getByRole('radio',{checked:true}).innerText(),value)
+       assert.equal(await p.locator('.os-segment [tabindex="0"]:focus').innerText(),value)
+       assert.equal(await p.locator('html.dark').count(),Number(value==='Dark'))
+     }
      await inspect(p,file+' focus')
      assert.equal(await p.locator('.os-segment :focus-visible').evaluate(b=>getComputedStyle(b).outlineWidth),'2px')
      if(process.env.SNAP&&file==='tool.html')await p.screenshot({path:process.env.SNAP+'tool'+width+'.png'})
@@ -202,12 +227,28 @@ try{
        const [file]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Export SVG'}).click()])
        assert.equal(file.suggestedFilename(),'Orbit.svg')
        assert.equal(await file.failure(),null)
+       assert.equal(await readFile(await file.path(),'utf8'),await p.locator('svg[data-artwork]').evaluate(svg=>new XMLSerializer().serializeToString(svg)))
+       const status=p.locator('#export-status[role=status]')
+       assert.equal(await status.innerText(),'Orbit.svg download requested.')
+       await p.getByRole('button',{name:'Reset'}).click()
+       assert.equal(await status.textContent(),'')
+       await p.evaluate(()=>{URL.createObjectURL=()=>{throw Error('simulated export error')}})
+       await p.getByRole('button',{name:'Export SVG'}).click()
+       assert.match(await status.innerText(),/Could not start/)
+       await inspect(p,'export error')
      }
    }
  }
  // Exercise touch through Chrome's input pipeline, including native range dragging.
  const phone=await browser.newPage({viewport:{width:320,height:740},isMobile:true,hasTouch:true,reducedMotion:'reduce'})
  phone.setDefaultTimeout(5000)
+ await phone.goto(url+'#home')
+ await phone.emulateMedia({reducedMotion:'no-preference'})
+ await phone.locator('.tile').first().hover()
+ assert(await phone.evaluate(()=>matchMedia('(pointer:coarse)').matches))
+ assert.equal(await phone.locator('.legend svg').first().evaluate(el=>getComputedStyle(el).transform),'none')
+ assert.equal(await phone.locator('.legend').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)')
+ await phone.emulateMedia({reducedMotion:'reduce'})
  await phone.goto(url+'#controls/fill')
  const session=await phone.context().newCDPSession(phone)
  const touch=(type,x,y)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]})
@@ -234,7 +275,7 @@ try{
  }
  await phone.close()
  const visual=await p.evaluate(()=>{
-   const el=document.querySelector('.os-segment [aria-pressed=true]')
+   const el=document.querySelector('.os-segment [aria-checked=true]')
    const checks=['box-shadow:inset 0 -2px currentColor','text-decoration:underline','border-bottom:2px solid','border-radius:10px','background-color:red','padding:10px','color:red']
    const failures=[]
    for(const css of checks){
@@ -247,9 +288,15 @@ try{
    document.head.append(sheet)
    if(!auditInterface().some(m=>m.includes('extra layer')))failures.push('pseudo-element')
    sheet.remove()
-   el.setAttribute('aria-pressed','false')
+   el.setAttribute('aria-checked','false')
    if(!auditInterface().some(m=>m.includes('exactly one')))failures.push('missing selection')
-   el.setAttribute('aria-pressed','true')
+   el.setAttribute('aria-checked','true')
+   el.setAttribute('role','button')
+   if(!auditInterface().some(m=>m.includes('invalid radio state')))failures.push('wrong control role')
+   el.setAttribute('role','radio')
+   el.tabIndex=-1
+   if(!auditInterface().some(m=>m.includes('incorrect tab order')))failures.push('wrong tab order')
+   el.tabIndex=0
    return failures
  })
  assert.deepEqual(visual,[],'A deliberate component regression escaped detection')
@@ -262,5 +309,5 @@ try{
  })
  assert(detected.every(Boolean),'A deliberate typography regression escaped detection')
  if(failures.size)throw Error([...failures].join('\n'))
- console.log('11 guide views and both examples passed in two themes at 390, 768 and 1440 px. Detected seven type and nine control regressions, including the underline in embedded Orbit.')
+ console.log('11 guide views and both examples passed in two themes at 390, 768 and 1440 px. Detected seven type and eleven control regressions, including the underline in embedded Orbit.')
 }finally{await browser.close()}

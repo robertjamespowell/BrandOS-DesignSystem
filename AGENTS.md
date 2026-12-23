@@ -19,7 +19,7 @@ Use the complete class, including leading and tracking. All weights are 400. Uni
 | Section or tool title | os-h3 | 22 px | 120% | −0.01 em |
 | Reading text | os-body | 18 px | 140% | Normal |
 | Labels, values, navigation and help | os-caption | 15 px | 140% | Normal |
-| Short status or metadata | os-badge | 10 px | 120% | 1 px |
+| Short status or metadata | os-badge | 12 px | 120% | 1 px |
 
 Only badges use Unica 77 Mono LL, uppercase. Code uses the caption style and keeps its case. Use semantic HTML with an explicit role class. Mobile may step a page title and lead down one role together. Prefer wrapping or stacking. Keep the same size in both themes. Controls own their internal alignment. Never add typography to their labels.
 
@@ -38,7 +38,7 @@ Only badges use Unica 77 Mono LL, uppercase. Code uses the caption style and kee
 The original BrandOS light and dark reference sheets and documented component states are the visual baseline. A rule appearing in a stylesheet by itself does not approve a design change. Compare the rendered control with the reference at actual size. If they disagree, report and resolve the mismatch at its source. Do not patch individual screens.
 
 - Inventory the controls and their matching examples. Use the complete shared component unchanged. Keep local CSS to layout. No extra indicators, underlines, shadows, strokes, custom fills or generated decoration.
-- For os-segment, use exactly one aria-pressed choice. Selected uses fill three with text six. Idle uses a transparent background with text five. Each option has 4 px corners and no border. Keep the shared keyboard focus outline. With increased contrast, use the shared inverse selection. Never underline the active option.
+- For os-segment, use a labelled radiogroup with radio buttons. Exactly one has aria-checked="true" and tabindex="0". Set the others to tabindex="-1". Use the shared script for arrow keys and selection. Selected uses fill three with text six. Idle uses a transparent background with text five. Each option has 4 px corners and no border. Keep the shared keyboard focus outline. With increased contrast, use the shared inverse selection. Never underline the active option.
 - Check idle, hover, selected, disabled and keyboard focus wherever applicable, in both themes. Include embedded previews and exports in the review. Wait for transitions to finish before checking colours. Fix mismatches before delivery and add a test that fails on the original defect.
 - Keep explorations separate until the owner selects a direction. Do not ship unused variants. Keep the overview to foundations and links. Present each component once, in context, with code and extended notes collapsed. No decorative examples or repeated instructions.
 

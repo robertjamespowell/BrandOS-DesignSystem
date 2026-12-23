@@ -27,7 +27,7 @@ try{
       await page.goto(url)
       await page.addScriptTag({path:axe})
       for(const theme of ['light','dark']){
-        if(theme==='dark')await page.getByRole('button',{name:guide?'Use dark theme':'Dark',exact:true}).click()
+        if(theme==='dark')await page.getByRole(guide?'button':'radio',{name:guide?'Use dark theme':'Dark',exact:true}).click()
         for(const key of guide?routes:[file]){
           if(guide){
             await page.goto(url+'#'+key)

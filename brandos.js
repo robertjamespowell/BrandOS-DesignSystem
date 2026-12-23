@@ -1,9 +1,35 @@
 /* Standalone interface controls. Load once. The host owns persistence and actions. */
+// Keep the selected radio as the group's single tab stop, including after a programmatic change.
+function selectSegment(group,value){
+  for(const button of group.querySelectorAll(':scope > button')){
+    const selected=button.value===value
+    button.setAttribute('aria-checked',String(selected))
+    button.tabIndex=selected?0:-1
+  }
+}
+document.addEventListener('keydown',event=>{
+  const radio=event.target.closest('.os-ui .os-segment > button[role=radio]')
+  if(!radio||event.altKey||event.ctrlKey||event.metaKey)return
+  const options=[...radio.parentElement.querySelectorAll(':scope > button[role=radio]:enabled')]
+  const index=options.indexOf(radio)
+  let next
+  switch(event.key){
+    case 'ArrowRight':case 'ArrowDown':next=(index+1)%options.length;break
+    case 'ArrowLeft':case 'ArrowUp':next=(index+options.length-1)%options.length;break
+    case 'Home':next=0;break
+    case 'End':next=options.length-1;break
+    default:return
+  }
+  event.preventDefault()
+  options[next].focus()
+  options[next].click()
+})
 document.addEventListener('click',event=>{
   const el=event.target.closest('.os-ui button')
   if(!el||el.disabled)return
   if(el.matches('.os-switch')) el.setAttribute('aria-checked',String(el.getAttribute('aria-checked')!=='true'))
-  else if(el.parentElement.matches('.os-segment,[data-os-choice]')){
+  else if(el.parentElement.matches('.os-segment'))selectSegment(el.parentElement,el.value)
+  else if(el.parentElement.matches('[data-os-choice]')){
     for(const b of el.parentElement.querySelectorAll(':scope > button'))b.setAttribute('aria-pressed',String(b===el))
   }else if(el.matches('.os-chip[aria-pressed]'))el.setAttribute('aria-pressed',String(el.getAttribute('aria-pressed')!=='true'))
   else return

@@ -4,7 +4,7 @@ const icon=(n,size=18)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${size}"
 const ib=(action,i,label)=>`<button class="os-icon" data-do="${action}" aria-label="${label}" title="${label}">${icon(i)}</button>`
 const button=(label,cl='',attrs='',i='')=>`<button type="button" class="os-btn ${cl}" ${attrs}>${i?icon(i,14):''}<span>${label}</span></button>`
 const compact=(label,i,attrs,cl='')=>`<button type="button" class="os-compact ${cl}" ${attrs}>${icon(i,14)}<span>${label}</span></button>`
-const seg=(name,opts,j=0)=>`<div class="os-segment" role="group" aria-label="${name}">${opts.map((o,i)=>`<button type="button" value="${o}" aria-pressed="${j===i}">${o}</button>`).join('')}</div>`
+const seg=(name,opts,j=0)=>`<div class="os-segment" role="radiogroup" aria-label="${name}">${opts.map((o,i)=>`<button type="button" value="${o}" role="radio" aria-checked="${j===i}" tabindex="${j===i?0:-1}">${o}</button>`).join('')}</div>`
 const toggle=(name,on=true)=>`<button type="button" class="os-switch" role="switch" aria-label="${name}" aria-checked="${on}"></button>`
 const copy=(v,label='Copy')=>compact(label,'Copy',`data-copy="${esc(v)}"`,'os-ghost')
 const dl=(key,label='Download',cl='')=>button(label,cl,`data-file="${key}"`,'Download')
@@ -174,7 +174,7 @@ function diagram(){
  for(let j=0;j<2;j++)svg+=rect(x+j*(reading/2+4),y+165,reading/2-4,Math.min(h-y-210,reading*.38),'six',.13,8)
  if(s&&(a||n))svg+=rect(0,57,w,h-57,'one')+rect(20,86,Math.min(w-40,240),24)+Array.from({length:6},(_,i)=>rect(20,151+42*i,(w-40)*(i%2?.35:.64),12,'five')).join('')
  $('#measure').textContent=v.name+' · '+w+' px'
- $$('[aria-label="Window"] button').forEach(b=>b.setAttribute('aria-pressed',String(b.value===v.label)))
+ selectSegment($('.os-segment[aria-label="Window"]'),v.label)
  $('#liveframe').innerHTML=`<svg aria-label="${v.columns} columns at ${w} pixels" role="img" id="diagram" viewBox="0 0 ${w} ${h}" width="100%">${svg}</svg>`
  $('#metrics').textContent=reading+' px content · '+v.columns+' columns · '+v.margin+' px margins'
  $('#issue').hidden=s||reading>=470
@@ -239,7 +239,8 @@ function download(k){
 }
 function theme(on){
  dark=on;document.documentElement.classList.toggle('dark',dark);renderShell()
- $$('[aria-label="Appearance"] button').forEach(b=>b.setAttribute('aria-pressed',String(b.value===(dark?'Dark':'Light'))))
+ const appearance=$('.os-segment[aria-label="Appearance"]')
+ if(appearance)selectSegment(appearance,dark?'Dark':'Light')
 }
 function closePanel(){asking=menu=false;renderShell();$(mobile.matches?'#mobile [data-do=menu]':'#utilities [data-do=search]').focus()}
 document.addEventListener('os-change',e=>{

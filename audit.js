@@ -3,7 +3,7 @@ function auditInterface(root = document.querySelector('.os-ui')) {
   if (!root) return ['Missing .os-ui root']
   const styles = {
     h1:[52,1.2,-1.3], h2:[36,1.2,-0.54], h3:[22,1.2,-0.22],
-    body:[18,1.4,0], caption:[15,1.4,0], badge:[10,1.2,1]
+    body:[18,1.4,0], caption:[15,1.4,0], badge:[12,1.2,1]
   }
   const findings = []
   const view=root.ownerDocument.defaultView
@@ -25,14 +25,16 @@ function auditInterface(root = document.querySelector('.os-ui')) {
         if(['::before','::after'].some(part=>!['none','normal'].includes(getStyle(el,part).content)))bad.push('extra layer')
         if(isGroup){
           if(s.padding!=='2px'||s.borderWidth!=='1px')bad.push('group inset or border')
-          if(el.querySelectorAll(':scope > button[aria-pressed=true]').length!==1)bad.push('select exactly one option')
+          if(!el.matches('[role=radiogroup]:is([aria-label],[aria-labelledby])'))bad.push('missing named radio group')
+          if(el.querySelectorAll(':scope > button[aria-checked=true]').length!==1)bad.push('select exactly one option')
         }else{
-          const pressed=el.getAttribute('aria-pressed')
-          if(!['true','false'].includes(pressed))bad.push('missing pressed state')
+          const checked=el.getAttribute('aria-checked')
+          if(!el.matches('[role=radio]')||el.hasAttribute('aria-pressed')||!['true','false'].includes(checked))bad.push('invalid radio state')
+          if(el.tabIndex!==(checked==='true'?0:-1))bad.push('incorrect tab order')
           if(s.padding!=='6px 12px'||s.borderWidth!=='0px')bad.push('option padding or border')
           const dark=el.ownerDocument.documentElement.classList.contains('dark')
           const grey=v=>'rgb('+[v,v,v].join(', ')+')'
-          const selected=pressed==='true', hover=el.matches(':hover')
+          const selected=checked==='true', hover=el.matches(':hover')
           const strong=selected&&(el.ownerDocument.documentElement.classList.contains('contrast')||view.matchMedia('(prefers-contrast: more)').matches)
           const fill=strong?grey(dark?240:20):selected?grey(dark?30:245):hover?grey(dark?22:250):'rgba(0, 0, 0, 0)'
           const ink=strong?grey(dark?18:255):selected||hover?grey(dark?240:20):grey(dark?152:95)

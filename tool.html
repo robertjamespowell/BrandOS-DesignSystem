@@ -13,6 +13,7 @@ svg{width:100%;height:auto;max-height:75vh}
 form,[data-range]{display:grid;gap:var(--os-inset-m)}
 [data-range]{gap:8px}
 
+#export-status:not(:empty){margin-top:8px}
 output{color:var(--os-five);font-variant-numeric:tabular-nums}
 @media(max-width:760px){.workspace{grid-template-columns:1fr}svg{max-height:42vh}}
 </style>
@@ -21,7 +22,7 @@ output{color:var(--os-five);font-variant-numeric:tabular-nums}
 <body class="os-ui">
 <main>
 <header class="os-setting"><h1 class="os-h3">Orbit</h1>
-<div class="os-segment" aria-label="Theme" role="group"><button value="light" aria-pressed="true">Light</button><button value="dark" aria-pressed="false">Dark</button></div></header>
+<div class="os-segment" aria-label="Theme" role="radiogroup"><button type="button" value="light" role="radio" aria-checked="true" tabindex="0">Light</button><button type="button" value="dark" role="radio" aria-checked="false" tabindex="-1">Dark</button></div></header>
 <div class="workspace">
 <figure><svg data-artwork xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Overlapping elliptical orbits" viewBox="-300 -300 600 600"></svg></figure>
 <form class="os-panel">
@@ -29,7 +30,8 @@ output{color:var(--os-five);font-variant-numeric:tabular-nums}
 <div data-range><div class="os-setting"><label for="rings">Rings</label><output for="rings"></output></div><input class="os-fill" data-unit="" id="rings" type="range" min="3" max="120" value="48"></div>
 <div data-range><div class="os-setting"><label for="width">Width</label><output for="width"></output></div><input class="os-fill" data-unit="%" id="width" type="range" min="10" max="95" value="38"></div>
 <div data-range><div class="os-setting"><label for="rotation">Rotation</label><output for="rotation"></output></div><input class="os-fill" data-unit="°" id="rotation" type="range" min="1" max="180" value="180"></div>
-<div class="os-row"><button type="submit" class="os-btn os-solid"><span>Export SVG</span></button><button type="reset" class="os-btn"><span>Reset</span></button></div>
+<div><div class="os-row"><button type="submit" class="os-btn os-solid"><span>Export SVG</span></button><button type="reset" class="os-btn"><span>Reset</span></button></div>
+<p class="os-muted" id="export-status" role="status" aria-atomic="true"></p></div>
 </form></div></main>
 <script>
 const form=document.querySelector('form'), art=document.querySelector('svg')
@@ -39,15 +41,27 @@ function draw(){
  art.innerHTML=Array.from({length:count},(_,i)=>`<ellipse rx="246" ry="${246*ratio/100}" transform="rotate(${i*angle/count})" fill="none" stroke="${colour}" stroke-width="1.1"/>`).join('')
 }
 form.oninput=draw
-form.onreset=()=>requestAnimationFrame(draw)
+const statusText=document.getElementById('export-status')
+let clearStatus
+form.onreset=()=>{statusText.textContent='';requestAnimationFrame(draw)}
 document.addEventListener('os-change',e=>{document.documentElement.classList.toggle('dark',e.detail.value==='dark');draw()})
 form.onsubmit=e=>{
  e.preventDefault()
- const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(art)],{type:'image/svg+xml'}))
- a.download='Orbit.svg'
- a.click()
- setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+ clearTimeout(clearStatus)
+ let url
+ try{
+   const a=document.createElement('a')
+   url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(art)],{type:'image/svg+xml'}))
+   a.href=url
+   a.download='Orbit.svg'
+   a.click()
+   statusText.textContent='Orbit.svg download requested.'
+   clearStatus=setTimeout(()=>{statusText.textContent=''},4000)
+ }catch{
+   statusText.textContent='Could not start the download. Try again.'
+ }finally{
+   if(url)setTimeout(()=>URL.revokeObjectURL(url),2000)
+ }
 }
 draw()
 </script></body></html>

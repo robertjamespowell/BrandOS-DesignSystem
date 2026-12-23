@@ -7,7 +7,7 @@ assert.equal(read('index.html')===build(),true,'Guide is stale. Run node scripts
 const roles=['h1','h2','h3','body','caption','badge']
 assert.deepEqual(Object.keys(t.type),roles)
 for (const [i,key] of roles.entries()){
- const size=[52,36,22,18,15,10][i]+'px', leading=[120,120,120,140,140,120][i]+'%',tracking=['-0.025em','-0.015em','-0.01em','normal','normal','1px'][i],face=i===5?'mono':'sans',transform=i===5?'uppercase':'none'
+ const size=[52,36,22,18,15,12][i]+'px', leading=[120,120,120,140,140,120][i]+'%',tracking=['-0.025em','-0.015em','-0.01em','normal','normal','1px'][i],face=i===5?'mono':'sans',transform=i===5?'uppercase':'none'
  assert.deepEqual(t.type[key],{size,leading,tracking,face,weight:400,case:transform})
  assert.equal(t.properties['text-'+key],size)
  assert(css.includes(`--os-text-${key}: ${size};`))
