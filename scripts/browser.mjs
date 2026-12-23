@@ -165,6 +165,24 @@ try{
          assert(Math.abs(box.y+box.height-880)<2&&box.x>=0&&box.x+box.width<=width,'Dock location '+JSON.stringify(box))
          await inspect(p,'docked')
          await shot('dock')
+         const media=await p.context().newCDPSession(p)
+         const surfaces=['.os-nav-strip','.os-menu-toggle','os-top-nav>a:last-of-type','.os-pop','os-listen[docked] .os-player','.os-arrows button']
+         for(const value of ['no-preference','reduce','no-preference']){
+           await media.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-transparency',value}]})
+           assert(await p.evaluate(v=>matchMedia('(prefers-reduced-transparency:'+v+')').matches,value))
+           for(const selector of surfaces){
+             const styles=await find(selector).evaluateAll(nodes=>nodes.map(el=>{
+               const s=getComputedStyle(el)
+               return [s.backdropFilter,s.backgroundColor]
+             }))
+             assert(styles.length,selector)
+             for(const [blur,fill] of styles){
+               assert.equal(blur,value==='reduce'?'none':selector==='.os-arrows button'?'blur(6px)':'blur(20px)',selector)
+               if(value==='reduce')assert.match(fill,/^rgb\(\d+, \d+, \d+\)$/,selector+' '+fill)
+             }
+           }
+         }
+         await media.detach()
          await find('.os-transport').click()
          await p.waitForFunction(()=>document.querySelector('os-listen').audio.currentTime>12.1)
          await p.evaluate(()=>scrollTo(0,0))
