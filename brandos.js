@@ -1,4 +1,4 @@
-/* Standalone BrandOS controls. Load once. The host owns persistence and actions. */
+/* Standalone interface controls. Load once. The host owns persistence and actions. */
 document.addEventListener('click',event=>{
   const el=event.target.closest('.os-ui button')
   if(!el||el.disabled)return

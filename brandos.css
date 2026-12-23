@@ -97,7 +97,7 @@ html.dark {
 .os-body { font: 400 var(--os-text-body)/140% var(--os-font-sans); letter-spacing: normal; text-transform: none; }
 .os-caption { font: 400 var(--os-text-caption)/140% var(--os-font-sans); letter-spacing: normal; text-transform: none; }
 .os-badge { font: 400 var(--os-text-badge)/120% var(--os-font-mono); letter-spacing: 1px; text-transform: uppercase; }
-/* BrandOS Interface | standalone components. Use within .os-ui. */
+/* Interface Design System | standalone components. Use within .os-ui. */
 @font-face{font-family:"Unica 77 LL";src:local("Unica_77LL-Regular"),local("Unica 77 LL"),local("Unica 77 LL Regular"),local("Unica77LL-Regular");font-weight:400;font-display:swap}
 @font-face{font-family:"Unica 77 Mono LL";src:local("Unica 77 Mono LL Regular"),local("Unica77MonoLL-Regular");font-weight:400;font-display:swap}
 :root{color-scheme:light}
@@ -156,8 +156,8 @@ html.dark{color-scheme:dark}
 .os-result .os-page-icon{position:relative;display:grid;place-items:center;background:var(--os-one);border:1px solid var(--os-line);height:96px;border-radius:var(--os-radius-s);color:var(--os-four)}
 .os-page-icon:after{position:absolute;top:-1px;right:-1px;content:"";border-right:20px solid var(--os-one);border-bottom:20px solid var(--os-three)}
 .os-result:hover .os-page-icon:after{border-right-color:var(--os-hover)}
-.os-code{font:400 13px/1.5 var(--os-font-mono);white-space:pre-wrap;overflow-wrap:anywhere}
-.os-table{width:100%;border-collapse:collapse;text-align:left;font:400 var(--os-text-caption)/1.5 var(--os-font-sans)}
+.os-code{font:400 var(--os-text-caption)/1.4 var(--os-font-sans);white-space:pre-wrap;overflow-wrap:anywhere}
+.os-table{width:100%;border-collapse:collapse;text-align:left;font:400 var(--os-text-caption)/1.4 var(--os-font-sans)}
 .os-table :is(th,td){padding:12px 16px;border-bottom:1px solid var(--os-line)}
 .os-table th{font:400 var(--os-text-badge)/1.2 var(--os-font-mono);letter-spacing:1px;text-transform:uppercase;color:var(--os-five);padding-block:10px}
 .os-table tr:last-child td{border:0}
@@ -182,3 +182,11 @@ html.dark{color-scheme:dark}
 .os-enter{animation:os-enter var(--os-duration) var(--os-ease) both}
 .os-rise{animation:os-rise var(--os-reveal) var(--os-ease) both}
 @media(prefers-reduced-motion:reduce){.os-ui *,.os-ui *:before,.os-ui *:after{transition:none!important;animation:none!important}}
+
+.os-ui :where(b,strong,em,i){font-weight:400;font-style:normal}
+.os-ui :where(code,kbd,samp){font:inherit}
+.os-ui .os-switch{border-color:var(--os-five)}
+.os-ui .os-switch:before{background:var(--os-five);border:none;top:3px;left:3px}
+.os-ui .os-switch[aria-checked=true]{background:var(--os-six);border-color:var(--os-six)}
+.os-ui .os-switch[aria-checked=true]:before{background:var(--os-one)}
+.os-ui .os-segment [aria-pressed=true]{box-shadow:inset 0 -2px var(--os-six)}

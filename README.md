@@ -1,24 +1,45 @@
-# BrandOS Design System
+# Interface Design System
 
-[Explore the interactive guide](https://brandos-interface.classyauk32.chatgpt.site/)
+[Interactive guide](https://brandos-interface.classyauk32.chatgpt.site/) · [For agents](https://brandos-interface.classyauk32.chatgpt.site/#agents) · [Instructions](AGENTS.md) · [Generative tool](https://brandos-interface.classyauk32.chatgpt.site/tool.html)
 
-GO Design Lab’s interface library for BrandOS includes typography, light and dark themes, controls, panels, responsive layouts and motion.
+A shared foundation for tools and applications from GO Design Lab. The interface uses six text roles, a single weight, two neutral palettes and a common set of controls. Artwork can have its own style.
 
-![BrandOS light theme reference](BrandOS-light.svg)
+## Start a project
 
-Open **index.html** for the interactive design guide. It works offline. Use ⌘ K or Ctrl K to search. Use the moon or sun to change theme.
+Read [AGENTS.md](AGENTS.md) before generating a screen. Keep the rules with the project. Use [example.html](example.html) for a simple screen or [tool.html](tool.html) for an editor with live controls, reset and SVG export. Both run locally alongside [brandos.css](brandos.css) and [brandos.js](brandos.js). The original filenames and URLs remain stable for existing projects.
 
-## For designers
+Use [tokens.json](tokens.json) for measurements. Reuse the [33 vector icons](icons/) and the editable [light](BrandOS-light.svg) and [dark](BrandOS-dark.svg) sheets. Unica 77 LL and its Mono companion require a local licensed installation. Fonts are excluded. Other devices use system fallbacks.
 
-- **BrandOS-light.svg** and **BrandOS-dark.svg** are editable vector reference sheets. Groups are named and the type is live. They are static examples, with no component bindings.
-- **icons/** contains the 33 individual BrandOS drawings. Each uses a 24-unit grid, a 1.5-unit stroke and the current text colour. Render at 18 px in the rail or 14 px inside compact actions.
-- Use Unica 77 LL Regular for the interface and Unica 77 Mono LL Regular for badges. Use an existing licensed installation. Fonts are excluded from this kit. The guide has system fallbacks.
-- Keep client colours, type and imagery inside the specimen. Use BrandOS controls and captions around it.
+![Light reference sheet](BrandOS-light.svg)
 
-## For developers
+## Verify new screens
 
-Open **example.html** next to **brandos.css** and **brandos.js**. No build or package installation is required. Apply `.os-ui` to the root of the interface and toggle `.dark` on the html element. The stylesheet declares global theme variables. Use the original helpers inside an existing BrandOS project to avoid duplicate styles.
+Load [audit.js](audit.js) in development. After the page settles, run the following in a browser test for each view and theme.
 
-**tokens.json** records the two palettes, aliases, type metrics, viewport ranges and default CSS values. Prefix property keys with `--os-`. The styles change the active widths and margins at 640, 1024 and 1920 px. The extensions group gives names to control and motion values that the original also uses.
+```js
+await document.fonts.ready
+const issues = auditInterface()
+if (issues.length) throw Error(issues.join('\n'))
+```
 
-Use **View code** in the guide to copy HTML. The small script handles pressed states, exclusive groups and switches. It emits an `os-change` event with the value and selected state. Connect application actions, storage, routing, clipboard, downloads and search to your own handlers. The separate guide demonstrates these actions locally. Demo attributes have no external effect.
+The audit checks rendered text against the expected role. It cannot verify the installed font, correct meaning of a chosen role, content drawn into a canvas, or text outside the checked DOM. Review the screen at actual size. See [the review](REVIEW.md).
+
+## Maintain the library
+
+Edit the shared files and guide/ sources. Node 22 or later builds a single offline index.html from those sources. No private workspace is required. Run these commands from the repository root. The browser test uses Playwright and installed Chrome.
+
+```sh
+npm install --no-save --package-lock=false playwright
+node scripts/build.mjs
+node scripts/check.mjs
+node scripts/browser.mjs
+git config --local core.hooksPath .githooks
+```
+
+The optional Git hook repeats the checks before a local push. Configure it once per checkout. It cannot block direct GitHub edits. Commit the generated index.html together with its inputs.
+
+## Publication
+
+GitHub main is the source for the public guide. The GPT Site reads the generated index.html on requests, subject to caching. The same file supplies the styles, controls, audit, instructions, tokens and examples served at their individual paths. Edits to source files take effect when the rebuilt guide reaches main. Site edits do not write back to GitHub. No separate publishing credentials belong in this repository.
+
+The hosting adapter is in [hosting/worker.mjs](hosting/worker.mjs). It only reads this repository’s public guide. If GitHub is unavailable the Site can serve the copy bundled at deployment. Changes to the adapter or its fallback require a Sites deployment. Keep the current repository name and ownership or update the hosting adapter before moving it.
