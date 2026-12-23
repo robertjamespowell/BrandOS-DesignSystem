@@ -33,6 +33,15 @@ Only badges use Unica 77 Mono LL, uppercase. Code uses the caption style and kee
 - Reuse icons/ at 18 px in 32 px actions or 14 px in compact 24 px actions. Give icon buttons accessible names. Use the shared 200 ms transition and respect reduced motion. No decorative movement, glow, gradients, shadows, ornamental cards or unrelated metrics in the UI.
 - Mark only the actual creative output with data-artwork. This exception permits custom type, colour and motion inside the work. Never include its toolbar, captions, settings or export controls in that boundary.
 
+## Match the reference before shipping
+
+The original BrandOS light and dark reference sheets and documented component states are the visual baseline. A rule appearing in a stylesheet by itself does not approve a design change. Compare the rendered control with the reference at actual size. If they disagree, report and resolve the mismatch at its source. Do not patch individual screens.
+
+- Inventory the controls and their matching examples. Use the complete shared component unchanged. Keep local CSS to layout. No extra indicators, underlines, shadows, strokes, custom fills or generated decoration.
+- For os-segment, use exactly one aria-pressed choice. Selected uses fill three with text six. Idle uses a transparent background with text five. Each option has 4 px corners and no border. Keep the shared keyboard focus outline.
+- Check idle, hover, selected, disabled and keyboard focus wherever applicable, in both themes. Include embedded previews and exports in the review. Wait for transitions to finish before checking colours. Fix mismatches before delivery and add a test that fails on the original defect.
+- Keep explorations separate until the owner selects a direction. The six Dial studies in guide/dials.js and guide/dials.css are proposals only. Never copy them into production or change an approved default without a decision.
+
 ## Media controls
 
 Use the [working examples](https://brandos-interface.classyauk32.chatgpt.site/#media) for editorial screens. Load brandos.js with defer and put these controls on a dark surface within os-ui. Keep the system caption style, 32 px actions, 8 px inner corners and 12 px outer navigation and player corners. Keep the translucent treatment local to media controls.
@@ -43,7 +52,7 @@ Use the [working examples](https://brandos-interface.classyauk32.chatgpt.site/#m
 
 ## Before delivery
 
-Load audit.js during development. After fonts load, run auditInterface() in the page and fail the test on any returned issue. Check every view, including menus, in light and dark at 390, 768 and 1440 px. Also inspect narrow windows, keyboard focus, contrast, wrapping and zoom. Test real actions, reset, export and failure paths. Report what was verified and any fallback fonts. A passing type check cannot judge intent or visual hierarchy.
+Load audit.js during development. After fonts load, run auditInterface() in the page and fail the test on any returned issue. Check every view, including menus, in light and dark at 390, 768 and 1440 px. Also inspect narrow windows, keyboard focus, contrast, wrapping and zoom. Test real actions, reset, export and failure paths. Report what was verified and any fallback fonts. The checks cover typography, common control geometry and decoration, plus segmented states. Compare screenshots too. Software cannot judge intent or visual hierarchy.
 
 If something is missing, compose from existing parts first. For a genuinely new style, document why the current roles fail and propose a reusable addition for review. Never silently add a local exception or weaken a check to pass.
 

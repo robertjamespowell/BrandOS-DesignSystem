@@ -12,6 +12,10 @@ Use [tokens.json](tokens.json) for measurements. Reuse the [33 vector icons](ico
 
 ![Light reference sheet](BrandOS-light.svg)
 
+## Design proposals
+
+[Compare six working dials](https://brandos-interface.classyauk32.chatgpt.site/#dials). Each controls the same width. Try any version with all three parameters in the Orbit preview. These experiments live only in the guide while awaiting selection.
+
 ## Media controls
 
 [Try the navigation, Listen player and slideshow](https://brandos-interface.classyauk32.chatgpt.site/#media). Each example includes markup to copy. Load brandos.js with defer. Supply your own links, audio, transcript and slides. The shared components have no dependency on the demo assets.
@@ -28,7 +32,7 @@ const issues = auditInterface()
 if (issues.length) throw Error(issues.join('\n'))
 ```
 
-The audit checks rendered text against the expected role. It cannot verify the installed font, correct meaning of a chosen role, content drawn into a canvas, or text outside the checked DOM. Review the screen at actual size. See [the review](REVIEW.md).
+The audit checks rendered text, common control dimensions and decoration, and the visible states of segmented choices. Wait for transitions to settle first. Run it inside each embedded document too. It cannot verify the installed font, correct meaning of a chosen role, content drawn into a canvas, or text outside the checked DOM. Review the screen at actual size. See [the review](REVIEW.md).
 
 ## Maintain the library
 

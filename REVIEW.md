@@ -8,7 +8,11 @@ The original guide documented the look of BrandOS. It left enough choices open f
 | The guide, downloads and style definitions were separate copies. | A reproducible build embeds public files and drawings from the same checkout. | The source check compares a fresh build with the committed guide. |
 | There was no explicit contract for new projects. | AGENTS.md maps intent to components, dimensions and text roles. | Start from the settings page or the Orbit editor. |
 | A page could look plausible with incorrect styles. | audit.js checks visible text and the browser suite injects seven deliberate mistakes. | A modified size, weight, family, tracking, leading, style or case should fail. |
-| Switch position and very pale fills made state difficult to see. | The switch now uses a clear edge and reversed fill. Segments have a selected underline. | Check both themes with keyboard focus. |
+| The shared stylesheet added a selection underline that the original BrandOS sheets never specified. The type audit passed it, and the guide skipped Orbit’s embedded document. | Restored the original fill and label treatment. The audit now checks the segmented group, common control dimensions and decoration, including in the embedded preview. | Compare Light and Dark against the Segment group in both vector sheets. The browser suite injects the old underline and other visual errors and requires detection. |
+
+## Open design decision
+
+[Dial studies](https://brandos-interface.classyauk32.chatgpt.site/#dials) compares Arc, Index, Disc, Line, Ruler and Fill with the same Orbit parameters. The standalone editor retains its existing native range controls. Choose a design before adding it to the shared library. Verify drag, keyboard and touch behaviour and compare both themes before reuse.
 
 ## Decisions still requiring judgement
 

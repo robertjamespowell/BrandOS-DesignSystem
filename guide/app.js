@@ -24,6 +24,7 @@ const routes={
  motion:['Motion','Signal','Give each change a clear end. Keep the interface still while people read.',['Transitions','Timing']],
  media:['Media controls','Image','Top navigation, a listening bar and slideshow controls in one working example.',['Navigation','Listen','Slideshow','Use']],
  controls:['Controls','Spark','Use one main action. Keep filters, settings and status labels distinct.',['Buttons','Filters','Status','Settings','Copy']],
+ dials:['Dial studies','Target','Drag any of the six proposals to compare the same width in Orbit.',['Compare','Orbit']],
  panels:['Panels & tables','Layers','Group a single idea, show a piece of work or help someone choose a file.',['Text panels','Specimen','Search result','Asset table']],
  layout:['Page layout','SidebarPanel','The reading column stays the same width as the side panels open and close.',['Preview','Breakpoints','Navigation','Search panel']],
  agents:['For agents','File','Build a new interface with the same type, controls and layout rules.',['Start','Roles','Starter','Checks','Instructions']],
@@ -65,7 +66,7 @@ function result(k){
  let [t,i,d]=routes[k]
  return `<a class="os-result" href="#${k}"><div class="os-page-icon">${icon(i,24)}</div>${pair(t,d)}</a>`
 }
-const keywords={media:'navigation top nav audio listen slideshow gallery playing paused docked media controls',agents:'agent instructions audit generative tool orbit starter AGENTS.md',type:'unica 77 mono face font body caption size title weight characters tracking',colour:'color grey palette contrast hex theme neutral background grey gray dark mode light text',space:'gaps padding inset radius grid shape margin corners',icons:Object.keys(icons).join(' ')+' svg stroke',motion:'ease duration easing speed hover reveal animation',controls:'button primary secondary outline ghost chips switch toggle segmented copy clipboard disabled focus pressed',panels:'table bento assets card results specimen',layout:'responsive phone tablet mobile desktop sidebar column rails margins search header grid',files:'token json css code developer download source'}
+const keywords={dials:'dials sliders range rotation parameters knobs experiments generative tool Orbit',media:'navigation top nav audio listen slideshow gallery playing paused docked media controls',agents:'agent instructions audit generative tool orbit starter AGENTS.md',type:'unica 77 mono face font body caption size title weight characters tracking',colour:'color grey palette contrast hex theme neutral background grey gray dark mode light text',space:'gaps padding inset radius grid shape margin corners',icons:Object.keys(icons).join(' ')+' svg stroke',motion:'ease duration easing speed hover reveal animation',controls:'button primary secondary outline ghost chips switch toggle segmented copy clipboard disabled focus pressed',panels:'table bento assets card results specimen',layout:'responsive phone tablet mobile desktop sidebar column rails margins search header grid',files:'token json css code developer download source'}
 function results(){
  const q=$('#query').value.toLowerCase().trim()
  const keys=Object.keys(keywords).filter(k=>q.split(/\s+/).every(w=>(routes[k].join(' ')+' '+keywords[k]).toLowerCase().includes(w)))
@@ -130,7 +131,7 @@ function controls(){
  return section('buttons','Buttons','Use a filled button for the main task, an outline for a second action and quiet text for the least important option.',example(buttons,'os-controls.ts')+note('Save, Preview and Cancel demonstrate feedback only. Download saves the design values.')+table(['State','Primary','Outline and quiet'],[['Default','Fill six, text one','Text six or five'],['Hover','Fill five, text one','Fill two, text six'],['Keyboard focus','2 px outline','2 px outline'],['Disabled','No action','No action']])+`<div class="os-row push">${button('Unavailable','','disabled')}<span class="os-muted">Disabled example</span></div>`+note('Text buttons are 32 px high with 12 px side padding and 4 px corners. Icon buttons are 32 px square with 8 px corners.'))+
  section('filters','Filters','Use a filled chip to show the active filter.',example(chips,'osChipClass')+'<p id="matches" aria-live="polite">3 assets · Symbol, Wordmark, Regular</p>')+
  section('status','Status','Use a 24 px label for a state. Always name the state in words.',example(statuses,'StatusPill.tsx'))+
- section('settings','Settings','Use a group for one choice among several. Use a switch for a single setting.',settings+`<div class="os-stage push" style="position:relative;border-radius:8px"><span class="os-h3">Layout preview</span><div hidden id="guides" style="position:absolute;inset:0 16px;background:repeating-linear-gradient(to right,currentColor 0 calc(16.6667% - 8px),transparent calc(16.6667% - 8px) 16.6667%);opacity:.1"></div></div>`+snippet(settings,'SettingRow.tsx · SegmentedControl.tsx · Toggle.tsx'))+
+ section('settings','Settings','Use a group for one choice among several. The selected option uses fill three and text six. Keep each option borderless, with no shadow or underline.',settings+`<div class="os-stage push" style="position:relative;border-radius:8px"><span class="os-h3">Layout preview</span><div hidden id="guides" style="position:absolute;inset:0 16px;background:repeating-linear-gradient(to right,currentColor 0 calc(16.6667% - 8px),transparent calc(16.6667% - 8px) 16.6667%);opacity:.1"></div></div>`+snippet(settings,'SettingRow.tsx · SegmentedControl.tsx · Toggle.tsx')+'<div class="push"><a href="#dials" class="os-btn">Compare six dial studies</a></div>')+
  section('copy','Copy','Use a 24 px action beside a value. Confirm success only after the clipboard updates.',example(['os-ghost','','os-solid'].map(c=>compact('Copy','Copy','data-copy="Interface"',c)).join(''),'CopyButton.tsx'))
 }
 const fileTable=()=>table(['File','Use','Save'],[['tokens.json','Design values','json'],['brandos.css','Styles','css'],['brandos.js','Controls','js']].map(([f,d,k])=>[f,d,compact('Save','Download',`aria-label="Save ${f}" data-file="${k}"`)]))
@@ -181,7 +182,7 @@ function files(){
 }
 function showPage(){
  const [k,id]=location.hash.slice(1).split('/')
- if(current==='media'&&k==='media'&&$('os-listen')){
+ if((current==='media'&&k==='media'&&$('os-listen'))||(current==='dials'&&k==='dials'&&$('#compare'))){
    menu=asking=false;renderShell()
    if(id&&document.getElementById(id))document.getElementById(id).scrollIntoView()
    else window.scrollTo(0,0)
@@ -190,11 +191,12 @@ function showPage(){
  current=Object.hasOwn(routes,k)?k:'home';menu=asking=manualClose=false
  renderShell()
  const [t,i,d]=routes[current]
- const render={home:atlas,media,agents,type:typography,colour:colours,space:spacing,icons:library,motion,controls,panels,layout,files}[current]
+ const render={home:atlas,media,dials,agents,type:typography,colour:colours,space:spacing,icons:library,motion,controls,panels,layout,files}[current]
  document.title=t+' · Interface Design System'
  $('#page').innerHTML=`<header><h1 class="os-h1">${current==='home'?'Interface Design System':t}</h1><p class="intro ${current==='home'?'os-h2':'os-h3'}">${d}</p>${current==='home'?'<div class="os-row"><a class="os-btn os-solid" href="#agents"><span>For agents</span></a><a class="os-btn" href="'+repository+'"><span>GitHub</span></a></div>':''}</header>${render()}`
  adjustTitle()
  if(current==='media')mountMedia()
+ if(current==='dials')mountDials()
  if(current==='agents')mountAgents()
  if(current==='layout'){
  $('#width').oninput=()=>{if(+$('#width').value<1024)$$('#page .os-switch').forEach(b=>b.setAttribute('aria-checked','false'));diagram()};diagram()

@@ -8,7 +8,7 @@ try{
  p.on('pageerror',e=>failures.add(e.message))
  p.setDefaultTimeout(4000)
  const url=pathToFileURL('index.html').href
- const routes=['home','media','type','colour','space','icons','motion','controls','panels','layout','files','agents']
+ const routes=['home','dials','media','type','colour','space','icons','motion','controls','panels','layout','files','agents']
  async function inspect(page,key){
    const result=await page.evaluate(async()=>{
      await document.fonts.ready
@@ -28,6 +28,39 @@ try{
        await p.goto(url+'#'+k)
        await p.waitForFunction(k=>current===k,k)
        await inspect(p,k)
+       if(k==='dials'){
+         if(process.env.SNAP)await p.screenshot({path:process.env.SNAP+'dials'+width+theme+'.png',fullPage:true})
+         const controls=p.locator('.study-grid input')
+         assert.equal(await controls.count(),6)
+         for(let i=0;i<6;i++){
+           const control=controls.nth(i)
+           await control.press('ArrowRight')
+           assert.deepEqual(await p.locator('.study-grid output').allTextContents(),Array(6).fill((39+i)+'%'))
+           assert.equal(await p.locator('.study-bar button[aria-pressed=true]').innerText(),'0'+(i+1))
+           await inspect(p,'dial '+(i+1))
+         }
+         await p.locator('#resetWidth').click()
+         for(let i=0;i<6;i++){
+           const control=controls.nth(i)
+           await control.scrollIntoViewIfNeeded()
+           const b=await control.boundingBox()
+           await p.mouse.move(b.x+b.width/2,b.y+b.height/2)
+           await p.mouse.down()
+           await p.mouse.move(b.x+b.width*0.8,b.y+b.height/2,{steps:5})
+           await p.mouse.up()
+           assert(Number(await control.inputValue())>38,'drag failed '+i)
+           await p.locator('#resetWidth').click()
+         }
+         await p.locator('a[href="#dials/orbit"]').last().click()
+         for(let i=0;i<6;i++){
+           await p.locator('.study-bar button').nth(i).click()
+           await p.locator('#studySettings input').first().press('ArrowRight')
+           assert.equal(await p.locator('.study-work ellipse').count(),49+i)
+           assert.equal(await p.locator('#studySettings input').nth(1).inputValue(),'38')
+         }
+         await p.locator('#resetStudy').click()
+         assert.equal(await p.locator('.study-work ellipse').count(),48)
+       }
        if(k==='media'){
          const shot=async name=>{if(process.env.SNAP&&theme==='light')await p.screenshot({path:process.env.SNAP+name+width+'.png'})}
          const find=sel=>p.locator(sel)
@@ -82,10 +115,19 @@ try{
          await p.evaluate(()=>scrollTo(0,0))
        }
        if(k==='agents'){
-         await p.locator('#checkType').click()
-         await p.locator('#report:not(:empty)').waitFor()
          const editor=p.frameLocator('#orbit')
          await editor.locator('ellipse').first().waitFor({state:'attached'})
+         await editor.getByRole('button',{name:theme==='dark'?'Dark':'Light'}).click()
+         const check=p.locator('#checkType'), report=p.locator('#report')
+         await check.click()
+         await report.filter({hasText:'Guide and Orbit passed'}).waitFor()
+         const selected=editor.locator('.os-segment button[aria-pressed=true]')
+         await selected.evaluate(b=>b.style.boxShadow='inset 0 -2px currentColor')
+         await check.click()
+         await report.filter({hasText:/Orbit .*unexpected decoration/}).waitFor()
+         await selected.evaluate(b=>b.style.removeProperty('box-shadow'))
+         await check.click()
+         await report.filter({hasText:'Guide and Orbit passed'}).waitFor()
        }
        if(process.env.SNAP&&['media','home'].includes(k)&&theme==='light'){
          await p.evaluate(()=>scrollTo(0,0))
@@ -105,8 +147,15 @@ try{
      await p.goto(pathToFileURL(file).href)
      await p.addScriptTag({path:'audit.js'})
      await inspect(p,file)
-     await p.getByRole('button',{name:'Dark'}).click()
+     const darkButton=p.getByRole('button',{name:'Dark'})
+     await darkButton.hover()
+     await inspect(p,file+' hover')
+     await darkButton.click()
      await inspect(p,file)
+     await p.keyboard.press('Shift+Tab')
+     await inspect(p,file+' focus')
+     assert.equal(await p.locator('.os-segment :focus-visible').evaluate(b=>getComputedStyle(b).outlineWidth),'2px')
+     if(process.env.SNAP&&file==='tool.html')await p.screenshot({path:process.env.SNAP+'tool'+width+'.png'})
      if(file==='tool.html'){
        await p.locator('#rings').fill('12')
        assert.equal(await p.locator('ellipse').count(),12)
@@ -118,6 +167,42 @@ try{
      }
    }
  }
+ // Exercise touch through Chrome's input pipeline, including native range dragging.
+ const phone=await browser.newPage({viewport:{width:320,height:740},isMobile:true,hasTouch:true,reducedMotion:'reduce'})
+ await phone.goto(url+'#dials')
+ const session=await phone.context().newCDPSession(phone)
+ const touch=(type,x,y)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]})
+ await inspect(phone,'narrow dial studies')
+ for(const [i,control] of (await phone.locator('.study-grid input').all()).entries()){
+   await control.scrollIntoViewIfNeeded()
+   const b=await control.boundingBox(),x=b.x+b.width/2,y=b.y+b.height/2
+   await touch('touchStart',x,y)
+   for(let j=1;j<=5;j++)await touch('touchMove',x+(i<3?0:j*5),y-(i<3?j*8:0))
+   await touch('touchEnd')
+   assert(Number(await control.inputValue())>38,'Touch failed on '+(i+1))
+   await phone.locator('#resetWidth').tap()
+ }
+ await phone.close()
+ const visual=await p.evaluate(()=>{
+   const el=document.querySelector('.os-segment [aria-pressed=true]')
+   const checks=['box-shadow:inset 0 -2px currentColor','text-decoration:underline','border-bottom:2px solid','border-radius:10px','background-color:red','padding:10px','color:red']
+   const failures=[]
+   for(const css of checks){
+     el.style.cssText=css
+     if(!auditInterface().some(m=>m.startsWith('Control ')))failures.push(css)
+     el.removeAttribute('style')
+   }
+   const sheet=document.createElement('style')
+   sheet.textContent='.os-segment button::after{content:"";height:2px}'
+   document.head.append(sheet)
+   if(!auditInterface().some(m=>m.includes('extra layer')))failures.push('pseudo-element')
+   sheet.remove()
+   el.setAttribute('aria-pressed','false')
+   if(!auditInterface().some(m=>m.includes('exactly one')))failures.push('missing selection')
+   el.setAttribute('aria-pressed','true')
+   return failures
+ })
+ assert.deepEqual(visual,[],'A deliberate component regression escaped detection')
  const detected=await p.evaluate(()=>{
   const el=document.querySelector('h1')
   return ['font-size:17px','font-weight:700','font-family:Georgia','letter-spacing:1px','line-height:2','font-style:italic','text-transform:uppercase'].map(css=>{
@@ -127,5 +212,5 @@ try{
  })
  assert(detected.every(Boolean),'A deliberate typography regression escaped detection')
  if(failures.size)throw Error([...failures].join('\n'))
- console.log('12 guide views and both examples passed in two themes at 390, 768 and 1440 px. All seven deliberate regressions were detected.')
+ console.log('13 guide views and both examples passed in two themes at 390, 768 and 1440 px. Detected seven type and nine control regressions, including the underline in embedded Orbit.')
 }finally{await browser.close()}
